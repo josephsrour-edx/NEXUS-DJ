@@ -7,6 +7,7 @@ import type { DeckId } from '../../core/types';
 import { h, fitCanvas, observeSize, dpr, Scope } from '../core/dom';
 import type { Ui } from '../core/ui';
 import { phaseDiff } from '../util/gridmath';
+import { formatBpm, formatRemaining } from '../util/format';
 
 const SEC_PER_REV = 1.8;
 
@@ -37,7 +38,7 @@ export function jogWheel(u: Ui, scope: Scope, deck: DeckId): HTMLElement {
     const angle = st ? ((st.position / SEC_PER_REV) % 1) * Math.PI * 2 : 0;
     const colour = u.deckColor(deck);
     const prog = st && st.duration > 0 ? Math.min(1, Math.max(0, st.position / st.duration)) : 0;
-    const s = `${angle.toFixed(3)}|${prog.toFixed(3)}|${st?.jogTouched || touching}|${st?.jogMode}|${st?.playState}|${canvas.width}|${colour}|${st?.loop.active}`;
+    const s = `${angle.toFixed(3)}|${prog.toFixed(3)}|${st?.jogTouched || touching}|${st?.jogMode}|${st?.playState}|${canvas.width}|${colour}|${st?.loop.active}|${st?.bpm?.toFixed(2)}|${Math.floor((st?.position ?? 0) * 10)}|${st?.endWarning}`;
     if (s === sig) return;
     sig = s;
     const W = canvas.width;
@@ -46,56 +47,61 @@ export function jogWheel(u: Ui, scope: Scope, deck: DeckId): HTMLElement {
     const cx = W / 2;
     const cy = H / 2;
     ctx.clearRect(0, 0, W, H);
-    // outer ring
-    const ring = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r);
-    ring.addColorStop(0, '#16171b');
-    ring.addColorStop(1, '#0b0c0e');
-    ctx.fillStyle = ring;
+    const touched = !!st?.jogTouched || touching;
+    const k = dpr();
+    // platter body
+    ctx.fillStyle = '#141414';
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    // ring ticks
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-    ctx.lineWidth = dpr();
-    for (let i = 0; i < 60; i++) {
-      const a = (i / 60) * Math.PI * 2 + angle;
+    ctx.strokeStyle = touched ? colour : '#2e2e2e';
+    ctx.lineWidth = 1.5 * k;
+    ctx.beginPath(); ctx.arc(cx, cy, r - k, 0, Math.PI * 2); ctx.stroke();
+    // rotating tick ring
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = k;
+    for (let i = 0; i < 72; i++) {
+      const t = (i / 72) * Math.PI * 2 + angle;
       ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * r * 0.86, cy + Math.sin(a) * r * 0.86);
-      ctx.lineTo(cx + Math.cos(a) * r * 0.97, cy + Math.sin(a) * r * 0.97);
+      ctx.moveTo(cx + Math.cos(t) * r * 0.80, cy + Math.sin(t) * r * 0.80);
+      ctx.lineTo(cx + Math.cos(t) * r * 0.88, cy + Math.sin(t) * r * 0.88);
       ctx.stroke();
     }
-    // track progress arc (elapsed portion in the deck colour)
-    ctx.lineWidth = Math.max(2, r * 0.05);
+    // track progress arc
+    const ar = r * 0.93;
+    ctx.lineWidth = Math.max(2 * k, r * 0.045);
     ctx.lineCap = 'butt';
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.93, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#262626';
+    ctx.beginPath(); ctx.arc(cx, cy, ar, 0, Math.PI * 2); ctx.stroke();
     if (prog > 0) {
-      ctx.strokeStyle = colour;
-      ctx.beginPath(); ctx.arc(cx, cy, r * 0.93, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = st?.endWarning ? '#ff4d4d' : colour;
+      ctx.beginPath(); ctx.arc(cx, cy, ar, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); ctx.stroke();
     }
-    // top plate
-    const touched = !!st?.jogTouched || touching;
-    const plate = ctx.createRadialGradient(cx, cy - r * 0.2, r * 0.1, cx, cy, r * 0.78);
-    plate.addColorStop(0, touched ? '#33363e' : '#24262b');
-    plate.addColorStop(1, touched ? '#1d1f24' : '#141518');
-    ctx.fillStyle = plate;
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = touched ? colour : 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = 2 * dpr();
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.stroke();
-    // rotating indicator
+    // position marker on the ring
     const a = angle - Math.PI / 2;
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = Math.max(3, r * 0.06);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * r * 0.42, cy + Math.sin(a) * r * 0.42);
-    ctx.lineTo(cx + Math.cos(a) * r * 0.74, cy + Math.sin(a) * r * 0.74);
-    ctx.stroke();
-    // centre label
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.font = `600 ${Math.round(r * 0.16)}px system-ui, sans-serif`;
+    ctx.fillStyle = '#f2f2f2';
+    ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r * 0.84, cy + Math.sin(a) * r * 0.84, Math.max(2.5 * k, r * 0.04), 0, Math.PI * 2); ctx.fill();
+    // centre display
+    const dr = r * 0.72;
+    ctx.fillStyle = touched ? '#1c1c1c' : '#0b0b0b';
+    ctx.beginPath(); ctx.arc(cx, cy, dr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#242424';
+    ctx.lineWidth = k;
+    ctx.beginPath(); ctx.arc(cx, cy, dr, 0, Math.PI * 2); ctx.stroke();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(st?.jogMode === 'cdj' ? 'CDJ' : 'VINYL', cx, cy);
+    const font = 'Inter, system-ui, sans-serif';
+    const loaded = !!st?.trackId;
+    ctx.fillStyle = '#8a8a8a';
+    ctx.font = `600 ${Math.round(dr * 0.15)}px ${font}`;
+    ctx.fillText(st?.jogMode === 'cdj' ? 'CDJ' : 'VINYL', cx, cy - dr * 0.52);
+    ctx.fillStyle = '#f2f2f2';
+    ctx.font = `700 ${Math.round(dr * 0.36)}px ${font}`;
+    ctx.fillText(loaded ? formatBpm(st!.bpm) : '--.--', cx, cy - dr * 0.08);
+    ctx.fillStyle = '#8a8a8a';
+    ctx.font = `600 ${Math.round(dr * 0.13)}px ${font}`;
+    ctx.fillText('BPM', cx, cy + dr * 0.2);
+    ctx.fillStyle = st?.endWarning ? '#ff6b6b' : '#cfcfcf';
+    ctx.font = `600 ${Math.round(dr * 0.17)}px ${font}`;
+    ctx.fillText(loaded ? formatRemaining(st!.position, st!.duration) : '', cx, cy + dr * 0.46);
   }));
 
   canvas.addEventListener('pointerdown', (e) => {

@@ -156,32 +156,13 @@ export class Workspace {
   private topBar(): HTMLElement {
     const u = this.u;
     const sc = this.scope;
-    const layoutBtns = h('div', { class: 'seg', role: 'group', aria: { label: 'Layout' } },
-      ...LAYOUTS.map((l) => {
-        const b = h('button', { class: 'seg-btn', text: l.label, title: l.title, on: { click: () => u.setSettings({ layout: l.mode }) } });
-        sc.add(u.loop.add(() => setClass(b, 'on', u.settings.layout === l.mode)));
-        return b;
-      }));
-    const pairSel = h('select', { class: 'nx-select xs', title: 'Decks shown in 2-deck layout' },
-      ...PAIRS.map((p) => h('option', { attrs: { value: p.join(',') }, text: `${p[0] + 1} + ${p[1] + 1}` })));
-    pairSel.addEventListener('change', () => { const [a, b] = pairSel.value.split(',').map(Number) as [DeckId, DeckId]; u.setSettings({ twoDeckPair: [a, b] }); });
-    const modeSeg = h('div', { class: 'seg mode-seg', role: 'group', aria: { label: 'Interface mode' } },
-      ...(['simple', 'pro'] as const).map((m) => {
-        const b = h('button', { class: 'seg-btn', text: m === 'simple' ? 'SIMPLE' : 'PRO', title: m === 'simple' ? 'Simple: two decks with the essential controls' : 'Professional: every layout, FX, sampler and advanced deck controls', data: { mode: m }, on: { click: () => u.setSettings({ uiMode: m }) } });
-        sc.add(u.loop.add(() => setClass(b, 'on', u.settings.uiMode === m)));
-        return b;
-      }));
-    const WAVE_STYLES: { v: UiSettings['waveformStyle']; label: string; title: string }[] = [
-      { v: 'rgb', label: 'RGB', title: 'RGB waveform: lows red, mids green, highs blue' },
-      { v: '3band', label: '3-BAND', title: 'Layered 3-band waveform' },
-      { v: 'mono', label: 'MONO', title: 'Single-colour waveform in the deck colour' },
-    ];
-    const waveSeg = h('div', { class: 'seg wave-seg', role: 'group', aria: { label: 'Waveform colours' } },
-      ...WAVE_STYLES.map((w) => {
-        const b = h('button', { class: 'seg-btn', text: w.label, title: w.title, data: { wave: w.v }, on: { click: () => u.setSettings({ waveformStyle: w.v }) } });
-        sc.add(u.loop.add(() => setClass(b, 'on', u.settings.waveformStyle === w.v)));
-        return b;
-      }));
+    // Rekordbox-style compact selectors; everything else lives in Settings.
+    const modeSel = h('select', { class: 'nx-select tb-select mode-sel', title: 'Interface: Simple (two decks, essentials) or Pro (every layout and control)' },
+      h('option', { attrs: { value: 'simple' }, text: 'SIMPLE' }), h('option', { attrs: { value: 'pro' }, text: 'PRO' }));
+    modeSel.addEventListener('change', () => u.setSettings({ uiMode: modeSel.value as UiSettings['uiMode'] }));
+    const layoutSel = h('select', { class: 'nx-select tb-select layout-sel', title: 'Layout' },
+      ...LAYOUTS.map((l) => h('option', { attrs: { value: l.mode }, text: l.label, title: l.title })));
+    layoutSel.addEventListener('change', () => u.setSettings({ layout: layoutSel.value as LayoutMode }));
     const masterBpm = h('span', { class: 'tb-bpm' });
     const masterDeck = h('span', { class: 'tb-bpm-deck' });
     const toggle = (label: string, title: string, get: () => boolean, set: () => void) => {
@@ -189,16 +170,13 @@ export class Workspace {
       sc.add(u.loop.add(() => setClass(b, 'lit', get())));
       return b;
     };
-    const samplerBtn = toggle('SAMPLER', 'Show / hide the sampler', () => u.settings.showSampler, () => u.setSettings({ showSampler: !u.settings.showSampler }));
     const el = h('header', { class: 'topbar' },
       h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }), h('span', { text: 'NEXUS' }), h('b', { text: 'DJ' })),
-      modeSeg, layoutBtns, pairSel,
+      modeSel, layoutSel,
       h('span', { class: 'wf-spacer' }),
-      h('div', { class: 'tb-master', title: 'Master tempo' }, h('span', { class: 'row-label', text: 'MASTER BPM' }), masterBpm, masterDeck),
+      h('div', { class: 'tb-master', title: 'Master tempo' }, h('span', { class: 'row-label', text: 'MASTER' }), masterBpm, masterDeck),
       h('span', { class: 'wf-spacer' }),
-      h('span', { class: 'row-label', text: 'WAVEFORM' }), waveSeg,
       toggle('FX', 'Show / hide the FX panel', () => u.settings.showFxPanel, () => u.setSettings({ showFxPanel: !u.settings.showFxPanel })),
-      samplerBtn,
       ctlButton(u, sc, { id: 'app.view.library', label: 'LIBRARY', title: 'Maximise the library browser', className: 'sm', lit: () => this.libMax }),
       h('button', { class: 'nx-icon-btn', text: '⚙', title: 'Settings & hardware', on: { click: () => this.openSettings() } }),
       ctlButton(u, sc, { id: 'app.fullscreen', label: '⛶', title: 'Full screen', className: 'sm icon', lit: () => !!document.fullscreenElement }));
@@ -206,10 +184,9 @@ export class Workspace {
       if (f % 6) return;
       const s = u.settings;
       const pro = s.uiMode === 'pro';
-      pairSel.style.display = pro && s.layout === 'two-deck' ? '' : 'none';
-      layoutBtns.style.display = pro ? '' : 'none';
-      samplerBtn.style.display = pro ? '' : 'none';
-      if (document.activeElement !== pairSel) pairSel.value = s.twoDeckPair.join(',');
+      layoutSel.style.display = pro ? '' : 'none';
+      if (document.activeElement !== modeSel) modeSel.value = s.uiMode;
+      if (document.activeElement !== layoutSel) layoutSel.value = s.layout;
       const m = u.app.engine.getMasterClock();
       setText(masterBpm, m ? formatBpm(m.bpm) : '--.--');
       setText(masterDeck, m?.deck != null ? `DECK ${m.deck + 1}` : '');

@@ -177,16 +177,17 @@ export function controllersTab(u: Ui, scope: Scope): HTMLElement {
           if (d) { u.toast(`Added ${d.name}`, 'info'); renderDevices(); } else if (d === null) u.toast('No HID device selected', 'info');
         } } }),
         h('span', { class: 'st-label', text: 'MIDI clock out' }), clockSel)),
-    section('MIDI / HID inspector',
-      h('div', { class: 'btn-row' }, filter, pauseBtn, h('label', { class: 'inline' }, hideClock, h('span', { text: 'Hide clock' })),
-        h('button', { class: 'nx-btn', text: 'Clear', on: { click: () => { lines.length = 0; log.textContent = ''; } } })),
-      log),
-    section('Profiles & mappings',
+    section('Custom MIDI mapping',
+      h('p', { class: 'st-hint', text: 'Pick or create a profile, then press MIDI Learn and move a knob, fader or button on your controller to assign it to any function. Profiles can be exported and imported as files.' }),
       h('div', { class: 'btn-row' }, profSel,
         h('button', { class: 'nx-btn', text: 'New', on: { click: () => void newProfile() } }),
         h('button', { class: 'nx-btn', text: 'Duplicate', on: { click: () => void dup() } }),
         h('button', { class: 'nx-btn', text: 'Import…', on: { click: imp } }),
         h('button', { class: 'nx-btn', text: 'Export', on: { click: exp } }),
         h('button', { class: 'nx-btn danger', text: 'Delete', on: { click: () => void del() } })),
-      profMeta, editorHost));
+      profMeta, editorHost),
+    section('MIDI / HID inspector',
+      h('div', { class: 'btn-row' }, filter, pauseBtn, h('label', { class: 'inline' }, hideClock, h('span', { text: 'Hide clock' })),
+        h('button', { class: 'nx-btn', text: 'Clear', on: { click: () => { lines.length = 0; log.textContent = ''; } } })),
+      log));
 }

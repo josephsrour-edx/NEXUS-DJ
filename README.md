@@ -2,7 +2,7 @@
 
 Professional four-deck DJ software. **Stage A: browser application** (TypeScript, Web Audio + AudioWorklet, Web MIDI, WebHID, IndexedDB). Fully offline, no accounts, no cloud.
 
-**Interface modes.** The app opens in **Simple** mode: two decks, a two-channel mixer and only the essential controls. Click **PRO** in the top bar (or Settings › Appearance › Interface) for every layout (4-deck, waveform, compact, performance), FX, sampler and advanced deck/mixer controls. Hidden controls stay mapped, so MIDI and keyboard shortcuts work in both modes. The **WAVEFORM** switch in the top bar picks RGB, 3-band or mono waveform colours.
+**Interface modes.** The app opens in **Simple** mode: two decks, a two-channel mixer and only the essential controls. Pick **PRO** in the top-left mode menu (or Settings › Appearance › Interface) for every layout (4-deck, waveform, compact, performance), FX, sampler and advanced deck/mixer controls. Hidden controls stay mapped, so MIDI and keyboard shortcuts work in both modes. Waveform colours (RGB, 3-band, mono), panels, deck pairs and custom MIDI mapping (MIDI Learn, profiles, import/export) live in Settings (gear icon or Ctrl+,).
 Stage B (native macOS / Windows with CoreAudio / ASIO / WASAPI) is designed in `docs/native/` and starts after the HTML milestone.
 
 ## Run it

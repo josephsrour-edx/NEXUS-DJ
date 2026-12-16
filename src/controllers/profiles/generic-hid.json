@@ -1,0 +1,17 @@
+{
+ "id": "builtin.generic-hid",
+ "name": "Generic HID (learn raw report fields)",
+ "version": 1,
+ "author": "NEXUS DJ",
+ "match": {
+  "namePatterns": []
+ },
+ "transport": "hid",
+ "hidDriver": "generic-hid",
+ "modifiers": [],
+ "mappings": [],
+ "notes": "Empty profile for any HID controller using the generic raw-report driver (fields r<report>.b<byte>, r<report>.c<byte>, r<report>.b<byte>.<bit>). Duplicate it, then learn fields one by one.",
+ "support": "generic",
+ "createdAt": 0,
+ "updatedAt": 0
+}

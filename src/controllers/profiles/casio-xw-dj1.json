@@ -1,0 +1,640 @@
+{
+ "id": "builtin.casio-xw-dj1",
+ "name": "Casio TRACKFORMER XW-DJ1",
+ "version": 1,
+ "author": "NEXUS DJ (from Casio's published MIDI Implementation Chart)",
+ "match": {
+  "namePatterns": [
+   "XW-DJ1",
+   "^Casio MIDI( In| Out)?$"
+  ]
+ },
+ "transport": "midi",
+ "modifiers": [],
+ "mappings": [
+  {
+   "id": "xwdj1-1",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 41
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.1",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 0,
+     "number": 41
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "CUE1, deck A (left)"
+  },
+  {
+   "id": "xwdj1-2",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 40
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.2",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 0,
+     "number": 40
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "CUE2, deck A (left)"
+  },
+  {
+   "id": "xwdj1-3",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 39
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.3",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 0,
+     "number": 39
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "CUE3, deck A (left)"
+  },
+  {
+   "id": "xwdj1-4",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 42
+   },
+   "layer": "",
+   "control": "deck.1.play",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 0,
+     "number": 42
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "PLAY/PAUSE"
+  },
+  {
+   "id": "xwdj1-5",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 43
+   },
+   "layer": "",
+   "control": "deck.1.cue_set",
+   "comment": "SET (cue point)"
+  },
+  {
+   "id": "xwdj1-6",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 44
+   },
+   "layer": "",
+   "control": "deck.1.cue",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 0,
+     "number": 44
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "CUE (cue play)"
+  },
+  {
+   "id": "xwdj1-7",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 45
+   },
+   "layer": "",
+   "control": "deck.1.sync",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 0,
+     "number": 45
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "SYNC"
+  },
+  {
+   "id": "xwdj1-8",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 32
+   },
+   "layer": "",
+   "control": "fx.1.slot.1.on",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 0,
+     "number": 32
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "FX [W] button"
+  },
+  {
+   "id": "xwdj1-9",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 33
+   },
+   "layer": "",
+   "control": "fx.1.slot.2.on",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 0,
+     "number": 33
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "FX [FX] button"
+  },
+  {
+   "id": "xwdj1-10",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 34
+   },
+   "layer": "",
+   "control": "fx.1.slot.3.on",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 0,
+     "number": 34
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "FX [X] button"
+  },
+  {
+   "id": "xwdj1-11",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 35
+   },
+   "layer": "",
+   "control": "deck.1.loop_halve",
+   "comment": "LOOP x1/2"
+  },
+  {
+   "id": "xwdj1-12",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 36
+   },
+   "layer": "",
+   "control": "deck.1.autoloop",
+   "comment": "LOOP ON/OFF"
+  },
+  {
+   "id": "xwdj1-13",
+   "midi": {
+    "type": "note",
+    "channel": 0,
+    "number": 37
+   },
+   "layer": "",
+   "control": "deck.1.loop_double",
+   "comment": "LOOP x2"
+  },
+  {
+   "id": "xwdj1-14",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 16
+   },
+   "layer": "",
+   "control": "deck.1.jog",
+   "transform": {
+    "encoder": "offset-64",
+    "ticksPerRev": 128,
+    "sensitivity": 1
+   },
+   "touch": {
+    "type": "note",
+    "channel": 0,
+    "number": 59
+   },
+   "comment": "Single physical JOG PLATTER: sends CC16 on MIDI ch3 when deck A is selected, CC17 when deck B is selected. ticksPerRev is NOT documented: calibrate."
+  },
+  {
+   "id": "xwdj1-15",
+   "midi": {
+    "type": "cc",
+    "channel": 0,
+    "number": 19
+   },
+   "layer": "",
+   "control": "mixer.1.filter",
+   "transform": {
+    "softTakeover": true
+   },
+   "comment": "FILTER knob (centre 0x40)"
+  },
+  {
+   "id": "xwdj1-16",
+   "midi": {
+    "type": "cc",
+    "channel": 0,
+    "number": 20
+   },
+   "layer": "",
+   "control": "fx.1.drywet",
+   "transform": {
+    "softTakeover": true
+   },
+   "comment": "FX PARAMETER slider (sent on ch A or B depending on LEFT/RIGHT SCRATCH)"
+  },
+  {
+   "id": "xwdj1-17",
+   "midi": {
+    "type": "cc",
+    "channel": 0,
+    "number": 16
+   },
+   "layer": "",
+   "control": "mixer.xfader",
+   "transform": {
+    "softTakeover": true
+   },
+   "comment": "CROSS FADER (sent on ch A or B depending on LEFT/RIGHT SCRATCH)"
+  },
+  {
+   "id": "xwdj1-18",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 41
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.1",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 41
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "CUE1, deck B (right)"
+  },
+  {
+   "id": "xwdj1-19",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 40
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.2",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 40
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "CUE2, deck B (right)"
+  },
+  {
+   "id": "xwdj1-20",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 39
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.3",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 39
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "CUE3, deck B (right)"
+  },
+  {
+   "id": "xwdj1-21",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 42
+   },
+   "layer": "",
+   "control": "deck.2.play",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 42
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "PLAY/PAUSE"
+  },
+  {
+   "id": "xwdj1-22",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 43
+   },
+   "layer": "",
+   "control": "deck.2.cue_set",
+   "comment": "SET (cue point)"
+  },
+  {
+   "id": "xwdj1-23",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 44
+   },
+   "layer": "",
+   "control": "deck.2.cue",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 44
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "CUE (cue play)"
+  },
+  {
+   "id": "xwdj1-24",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 45
+   },
+   "layer": "",
+   "control": "deck.2.sync",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 45
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "SYNC"
+  },
+  {
+   "id": "xwdj1-25",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 32
+   },
+   "layer": "",
+   "control": "fx.2.slot.1.on",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 32
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "FX [W] button"
+  },
+  {
+   "id": "xwdj1-26",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 33
+   },
+   "layer": "",
+   "control": "fx.2.slot.2.on",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 33
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "FX [FX] button"
+  },
+  {
+   "id": "xwdj1-27",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 34
+   },
+   "layer": "",
+   "control": "fx.2.slot.3.on",
+   "feedback": {
+    "midi": {
+     "type": "note",
+     "channel": 1,
+     "number": 34
+    },
+    "onValue": 127,
+    "offValue": 0,
+    "kind": "led"
+   },
+   "comment": "FX [X] button"
+  },
+  {
+   "id": "xwdj1-28",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 35
+   },
+   "layer": "",
+   "control": "deck.2.loop_halve",
+   "comment": "LOOP x1/2"
+  },
+  {
+   "id": "xwdj1-29",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 36
+   },
+   "layer": "",
+   "control": "deck.2.autoloop",
+   "comment": "LOOP ON/OFF"
+  },
+  {
+   "id": "xwdj1-30",
+   "midi": {
+    "type": "note",
+    "channel": 1,
+    "number": 37
+   },
+   "layer": "",
+   "control": "deck.2.loop_double",
+   "comment": "LOOP x2"
+  },
+  {
+   "id": "xwdj1-31",
+   "midi": {
+    "type": "cc",
+    "channel": 2,
+    "number": 17
+   },
+   "layer": "",
+   "control": "deck.2.jog",
+   "transform": {
+    "encoder": "offset-64",
+    "ticksPerRev": 128,
+    "sensitivity": 1
+   },
+   "touch": {
+    "type": "note",
+    "channel": 1,
+    "number": 59
+   },
+   "comment": "Single physical JOG PLATTER: sends CC16 on MIDI ch3 when deck A is selected, CC17 when deck B is selected. ticksPerRev is NOT documented: calibrate."
+  },
+  {
+   "id": "xwdj1-32",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 19
+   },
+   "layer": "",
+   "control": "mixer.2.filter",
+   "transform": {
+    "softTakeover": true
+   },
+   "comment": "FILTER knob (centre 0x40)"
+  },
+  {
+   "id": "xwdj1-33",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 20
+   },
+   "layer": "",
+   "control": "fx.2.drywet",
+   "transform": {
+    "softTakeover": true
+   },
+   "comment": "FX PARAMETER slider (sent on ch A or B depending on LEFT/RIGHT SCRATCH)"
+  },
+  {
+   "id": "xwdj1-34",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 16
+   },
+   "layer": "",
+   "control": "mixer.xfader",
+   "transform": {
+    "softTakeover": true
+   },
+   "comment": "CROSS FADER (sent on ch A or B depending on LEFT/RIGHT SCRATCH)"
+  },
+  {
+   "id": "xwdj1-35",
+   "midi": {
+    "type": "cc",
+    "channel": 1,
+    "number": 17
+   },
+   "layer": "",
+   "control": "mixer.master",
+   "transform": {
+    "softTakeover": true
+   },
+   "comment": "MASTER volume knob. If the hardware knob also sets the analog output level, unmap this to avoid double attenuation."
+  },
+  {
+   "id": "xwdj1-36",
+   "midi": {
+    "type": "cc",
+    "channel": 0,
+    "number": 18
+   },
+   "layer": "",
+   "control": "mixer.phones_vol",
+   "transform": {
+    "softTakeover": true
+   },
+   "comment": "HEADPHONE volume knob. Same caveat as master."
+  }
+ ],
+ "notes": "documented-protocol: transcribed from the 'XW-DJ1 MIDI Implementation Chart' (User's Guide - Tutorial, page EN-16). UNTESTED ON HARDWARE. Not mapped because the chart is ambiguous or silent: SHIFT (no message listed; shifted functions such as DELETE CUE appear to be handled by the software in Casio's own mappings), LEFT/RIGHT SCRATCH and DECK A/B buttons (the deck selection happens inside the unit: it changes the MIDI channel of the button messages). Jog ticks-per-revolution is not published; run jog calibration. The crossfader arrives as CC16 on ch A or ch B depending on LEFT/RIGHT SCRATCH; both are mapped to mixer.xfader.",
+ "support": "documented-protocol",
+ "createdAt": 0,
+ "updatedAt": 0
+}

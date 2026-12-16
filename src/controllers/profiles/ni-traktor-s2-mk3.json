@@ -1,0 +1,985 @@
+{
+ "id": "builtin.ni-traktor-s2-mk3",
+ "name": "Native Instruments Traktor Kontrol S2 MK3 (HID)",
+ "version": 1,
+ "author": "NEXUS DJ (from Mixxx's documented layout)",
+ "match": {
+  "namePatterns": [
+   "Traktor Kontrol S2 MK3"
+  ],
+  "vendorId": 6092,
+  "productId": 5904
+ },
+ "transport": "hid",
+ "hidDriver": "ni-traktor-s2-mk3",
+ "modifiers": [
+  {
+   "layer": "shift1",
+   "source": {
+    "hidField": "deck1.shift"
+   },
+   "mode": "momentary"
+  },
+  {
+   "layer": "shift2",
+   "source": {
+    "hidField": "deck2.shift"
+   },
+   "mode": "momentary"
+  }
+ ],
+ "mappings": [
+  {
+   "id": "s2mk3-1",
+   "hid": {
+    "field": "deck1.play"
+   },
+   "layer": "",
+   "control": "deck.1.play",
+   "hidFeedback": {
+    "field": "deck1.play",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-2",
+   "hid": {
+    "field": "deck1.cue"
+   },
+   "layer": "",
+   "control": "deck.1.cue",
+   "hidFeedback": {
+    "field": "deck1.cue",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-3",
+   "hid": {
+    "field": "deck1.cue"
+   },
+   "layer": "shift1",
+   "control": "deck.1.restart"
+  },
+  {
+   "id": "s2mk3-4",
+   "hid": {
+    "field": "deck1.sync"
+   },
+   "layer": "",
+   "control": "deck.1.sync",
+   "hidFeedback": {
+    "field": "deck1.sync",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-5",
+   "hid": {
+    "field": "deck1.sync"
+   },
+   "layer": "shift1",
+   "control": "deck.1.master"
+  },
+  {
+   "id": "s2mk3-6",
+   "hid": {
+    "field": "deck1.keylock"
+   },
+   "layer": "",
+   "control": "deck.1.keylock",
+   "hidFeedback": {
+    "field": "deck1.keylock",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-7",
+   "hid": {
+    "field": "deck1.reverse"
+   },
+   "layer": "",
+   "control": "deck.1.reverse",
+   "hidFeedback": {
+    "field": "deck1.reverse",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-8",
+   "hid": {
+    "field": "deck1.flux"
+   },
+   "layer": "",
+   "control": "deck.1.slip",
+   "hidFeedback": {
+    "field": "deck1.flux",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-9",
+   "hid": {
+    "field": "deck1.pfl"
+   },
+   "layer": "",
+   "control": "mixer.1.cue",
+   "hidFeedback": {
+    "field": "deck1.pfl",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-10",
+   "hid": {
+    "field": "deck1.pad1"
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.1",
+   "hidFeedback": {
+    "field": "deck1.pad1",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-11",
+   "hid": {
+    "field": "deck1.pad1"
+   },
+   "layer": "shift1",
+   "control": "deck.1.hotcue.1.delete"
+  },
+  {
+   "id": "s2mk3-12",
+   "hid": {
+    "field": "deck1.pad2"
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.2",
+   "hidFeedback": {
+    "field": "deck1.pad2",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-13",
+   "hid": {
+    "field": "deck1.pad2"
+   },
+   "layer": "shift1",
+   "control": "deck.1.hotcue.2.delete"
+  },
+  {
+   "id": "s2mk3-14",
+   "hid": {
+    "field": "deck1.pad3"
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.3",
+   "hidFeedback": {
+    "field": "deck1.pad3",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-15",
+   "hid": {
+    "field": "deck1.pad3"
+   },
+   "layer": "shift1",
+   "control": "deck.1.hotcue.3.delete"
+  },
+  {
+   "id": "s2mk3-16",
+   "hid": {
+    "field": "deck1.pad4"
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.4",
+   "hidFeedback": {
+    "field": "deck1.pad4",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-17",
+   "hid": {
+    "field": "deck1.pad4"
+   },
+   "layer": "shift1",
+   "control": "deck.1.hotcue.4.delete"
+  },
+  {
+   "id": "s2mk3-18",
+   "hid": {
+    "field": "deck1.pad5"
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.5",
+   "hidFeedback": {
+    "field": "deck1.pad5",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-19",
+   "hid": {
+    "field": "deck1.pad5"
+   },
+   "layer": "shift1",
+   "control": "deck.1.hotcue.5.delete"
+  },
+  {
+   "id": "s2mk3-20",
+   "hid": {
+    "field": "deck1.pad6"
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.6",
+   "hidFeedback": {
+    "field": "deck1.pad6",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-21",
+   "hid": {
+    "field": "deck1.pad6"
+   },
+   "layer": "shift1",
+   "control": "deck.1.hotcue.6.delete"
+  },
+  {
+   "id": "s2mk3-22",
+   "hid": {
+    "field": "deck1.pad7"
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.7",
+   "hidFeedback": {
+    "field": "deck1.pad7",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-23",
+   "hid": {
+    "field": "deck1.pad7"
+   },
+   "layer": "shift1",
+   "control": "deck.1.hotcue.7.delete"
+  },
+  {
+   "id": "s2mk3-24",
+   "hid": {
+    "field": "deck1.pad8"
+   },
+   "layer": "",
+   "control": "deck.1.hotcue.8",
+   "hidFeedback": {
+    "field": "deck1.pad8",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-25",
+   "hid": {
+    "field": "deck1.pad8"
+   },
+   "layer": "shift1",
+   "control": "deck.1.hotcue.8.delete"
+  },
+  {
+   "id": "s2mk3-26",
+   "hid": {
+    "field": "deck1.load"
+   },
+   "layer": "",
+   "control": "deck.1.load"
+  },
+  {
+   "id": "s2mk3-27",
+   "hid": {
+    "field": "deck1.browse"
+   },
+   "layer": "",
+   "control": "app.browser.scroll"
+  },
+  {
+   "id": "s2mk3-28",
+   "hid": {
+    "field": "deck1.loop_encoder"
+   },
+   "layer": "",
+   "control": "deck.1.loop_size"
+  },
+  {
+   "id": "s2mk3-29",
+   "hid": {
+    "field": "deck1.loop_push"
+   },
+   "layer": "",
+   "control": "deck.1.autoloop"
+  },
+  {
+   "id": "s2mk3-30",
+   "hid": {
+    "field": "deck1.loop_push"
+   },
+   "layer": "shift1",
+   "control": "deck.1.reloop"
+  },
+  {
+   "id": "s2mk3-31",
+   "hid": {
+    "field": "deck1.beatjump_encoder"
+   },
+   "layer": "",
+   "control": "deck.1.beatjump_size"
+  },
+  {
+   "id": "s2mk3-32",
+   "hid": {
+    "field": "deck1.beatjump_push"
+   },
+   "layer": "",
+   "control": "deck.1.beatjump_fwd"
+  },
+  {
+   "id": "s2mk3-33",
+   "hid": {
+    "field": "deck1.beatjump_push"
+   },
+   "layer": "shift1",
+   "control": "deck.1.beatjump_back"
+  },
+  {
+   "id": "s2mk3-34",
+   "hid": {
+    "field": "deck1.jog"
+   },
+   "layer": "",
+   "control": "deck.1.jog",
+   "transform": {
+    "ticksPerRev": 600,
+    "sensitivity": 1
+   },
+   "hidTouch": {
+    "field": "deck1.jog_touch"
+   }
+  },
+  {
+   "id": "s2mk3-35",
+   "hid": {
+    "field": "deck1.jog"
+   },
+   "layer": "shift1",
+   "control": "deck.1.jog_search",
+   "transform": {
+    "ticksPerRev": 600,
+    "sensitivity": 1
+   }
+  },
+  {
+   "id": "s2mk3-36",
+   "hid": {
+    "field": "deck1.tempo"
+   },
+   "layer": "",
+   "control": "deck.1.pitch",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-37",
+   "hid": {
+    "field": "deck1.volume"
+   },
+   "layer": "",
+   "control": "mixer.1.fader",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-38",
+   "hid": {
+    "field": "deck1.gain"
+   },
+   "layer": "",
+   "control": "mixer.1.trim",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-39",
+   "hid": {
+    "field": "deck1.eq_high"
+   },
+   "layer": "",
+   "control": "mixer.1.eq.high",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-40",
+   "hid": {
+    "field": "deck1.eq_mid"
+   },
+   "layer": "",
+   "control": "mixer.1.eq.mid",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-41",
+   "hid": {
+    "field": "deck1.eq_low"
+   },
+   "layer": "",
+   "control": "mixer.1.eq.low",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-42",
+   "hid": {
+    "field": "deck1.filter"
+   },
+   "layer": "",
+   "control": "mixer.1.filter",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-43",
+   "hid": {
+    "field": "deck2.play"
+   },
+   "layer": "",
+   "control": "deck.2.play",
+   "hidFeedback": {
+    "field": "deck2.play",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-44",
+   "hid": {
+    "field": "deck2.cue"
+   },
+   "layer": "",
+   "control": "deck.2.cue",
+   "hidFeedback": {
+    "field": "deck2.cue",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-45",
+   "hid": {
+    "field": "deck2.cue"
+   },
+   "layer": "shift2",
+   "control": "deck.2.restart"
+  },
+  {
+   "id": "s2mk3-46",
+   "hid": {
+    "field": "deck2.sync"
+   },
+   "layer": "",
+   "control": "deck.2.sync",
+   "hidFeedback": {
+    "field": "deck2.sync",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-47",
+   "hid": {
+    "field": "deck2.sync"
+   },
+   "layer": "shift2",
+   "control": "deck.2.master"
+  },
+  {
+   "id": "s2mk3-48",
+   "hid": {
+    "field": "deck2.keylock"
+   },
+   "layer": "",
+   "control": "deck.2.keylock",
+   "hidFeedback": {
+    "field": "deck2.keylock",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-49",
+   "hid": {
+    "field": "deck2.reverse"
+   },
+   "layer": "",
+   "control": "deck.2.reverse",
+   "hidFeedback": {
+    "field": "deck2.reverse",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-50",
+   "hid": {
+    "field": "deck2.flux"
+   },
+   "layer": "",
+   "control": "deck.2.slip",
+   "hidFeedback": {
+    "field": "deck2.flux",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-51",
+   "hid": {
+    "field": "deck2.pfl"
+   },
+   "layer": "",
+   "control": "mixer.2.cue",
+   "hidFeedback": {
+    "field": "deck2.pfl",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-52",
+   "hid": {
+    "field": "deck2.pad1"
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.1",
+   "hidFeedback": {
+    "field": "deck2.pad1",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-53",
+   "hid": {
+    "field": "deck2.pad1"
+   },
+   "layer": "shift2",
+   "control": "deck.2.hotcue.1.delete"
+  },
+  {
+   "id": "s2mk3-54",
+   "hid": {
+    "field": "deck2.pad2"
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.2",
+   "hidFeedback": {
+    "field": "deck2.pad2",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-55",
+   "hid": {
+    "field": "deck2.pad2"
+   },
+   "layer": "shift2",
+   "control": "deck.2.hotcue.2.delete"
+  },
+  {
+   "id": "s2mk3-56",
+   "hid": {
+    "field": "deck2.pad3"
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.3",
+   "hidFeedback": {
+    "field": "deck2.pad3",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-57",
+   "hid": {
+    "field": "deck2.pad3"
+   },
+   "layer": "shift2",
+   "control": "deck.2.hotcue.3.delete"
+  },
+  {
+   "id": "s2mk3-58",
+   "hid": {
+    "field": "deck2.pad4"
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.4",
+   "hidFeedback": {
+    "field": "deck2.pad4",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-59",
+   "hid": {
+    "field": "deck2.pad4"
+   },
+   "layer": "shift2",
+   "control": "deck.2.hotcue.4.delete"
+  },
+  {
+   "id": "s2mk3-60",
+   "hid": {
+    "field": "deck2.pad5"
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.5",
+   "hidFeedback": {
+    "field": "deck2.pad5",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-61",
+   "hid": {
+    "field": "deck2.pad5"
+   },
+   "layer": "shift2",
+   "control": "deck.2.hotcue.5.delete"
+  },
+  {
+   "id": "s2mk3-62",
+   "hid": {
+    "field": "deck2.pad6"
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.6",
+   "hidFeedback": {
+    "field": "deck2.pad6",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-63",
+   "hid": {
+    "field": "deck2.pad6"
+   },
+   "layer": "shift2",
+   "control": "deck.2.hotcue.6.delete"
+  },
+  {
+   "id": "s2mk3-64",
+   "hid": {
+    "field": "deck2.pad7"
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.7",
+   "hidFeedback": {
+    "field": "deck2.pad7",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-65",
+   "hid": {
+    "field": "deck2.pad7"
+   },
+   "layer": "shift2",
+   "control": "deck.2.hotcue.7.delete"
+  },
+  {
+   "id": "s2mk3-66",
+   "hid": {
+    "field": "deck2.pad8"
+   },
+   "layer": "",
+   "control": "deck.2.hotcue.8",
+   "hidFeedback": {
+    "field": "deck2.pad8",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-67",
+   "hid": {
+    "field": "deck2.pad8"
+   },
+   "layer": "shift2",
+   "control": "deck.2.hotcue.8.delete"
+  },
+  {
+   "id": "s2mk3-68",
+   "hid": {
+    "field": "deck2.load"
+   },
+   "layer": "",
+   "control": "deck.2.load"
+  },
+  {
+   "id": "s2mk3-69",
+   "hid": {
+    "field": "deck2.browse"
+   },
+   "layer": "",
+   "control": "app.browser.scroll"
+  },
+  {
+   "id": "s2mk3-70",
+   "hid": {
+    "field": "deck2.loop_encoder"
+   },
+   "layer": "",
+   "control": "deck.2.loop_size"
+  },
+  {
+   "id": "s2mk3-71",
+   "hid": {
+    "field": "deck2.loop_push"
+   },
+   "layer": "",
+   "control": "deck.2.autoloop"
+  },
+  {
+   "id": "s2mk3-72",
+   "hid": {
+    "field": "deck2.loop_push"
+   },
+   "layer": "shift2",
+   "control": "deck.2.reloop"
+  },
+  {
+   "id": "s2mk3-73",
+   "hid": {
+    "field": "deck2.beatjump_encoder"
+   },
+   "layer": "",
+   "control": "deck.2.beatjump_size"
+  },
+  {
+   "id": "s2mk3-74",
+   "hid": {
+    "field": "deck2.beatjump_push"
+   },
+   "layer": "",
+   "control": "deck.2.beatjump_fwd"
+  },
+  {
+   "id": "s2mk3-75",
+   "hid": {
+    "field": "deck2.beatjump_push"
+   },
+   "layer": "shift2",
+   "control": "deck.2.beatjump_back"
+  },
+  {
+   "id": "s2mk3-76",
+   "hid": {
+    "field": "deck2.jog"
+   },
+   "layer": "",
+   "control": "deck.2.jog",
+   "transform": {
+    "ticksPerRev": 600,
+    "sensitivity": 1
+   },
+   "hidTouch": {
+    "field": "deck2.jog_touch"
+   }
+  },
+  {
+   "id": "s2mk3-77",
+   "hid": {
+    "field": "deck2.jog"
+   },
+   "layer": "shift2",
+   "control": "deck.2.jog_search",
+   "transform": {
+    "ticksPerRev": 600,
+    "sensitivity": 1
+   }
+  },
+  {
+   "id": "s2mk3-78",
+   "hid": {
+    "field": "deck2.tempo"
+   },
+   "layer": "",
+   "control": "deck.2.pitch",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-79",
+   "hid": {
+    "field": "deck2.volume"
+   },
+   "layer": "",
+   "control": "mixer.2.fader",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-80",
+   "hid": {
+    "field": "deck2.gain"
+   },
+   "layer": "",
+   "control": "mixer.2.trim",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-81",
+   "hid": {
+    "field": "deck2.eq_high"
+   },
+   "layer": "",
+   "control": "mixer.2.eq.high",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-82",
+   "hid": {
+    "field": "deck2.eq_mid"
+   },
+   "layer": "",
+   "control": "mixer.2.eq.mid",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-83",
+   "hid": {
+    "field": "deck2.eq_low"
+   },
+   "layer": "",
+   "control": "mixer.2.eq.low",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-84",
+   "hid": {
+    "field": "deck2.filter"
+   },
+   "layer": "",
+   "control": "mixer.2.filter",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-85",
+   "hid": {
+    "field": "crossfader"
+   },
+   "layer": "",
+   "control": "mixer.xfader",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-86",
+   "hid": {
+    "field": "phones_mix"
+   },
+   "layer": "",
+   "control": "mixer.phones_mix",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-87",
+   "hid": {
+    "field": "phones_gain"
+   },
+   "layer": "",
+   "control": "mixer.phones_vol",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-88",
+   "hid": {
+    "field": "sampler_gain"
+   },
+   "layer": "",
+   "control": "sampler.volume",
+   "transform": {
+    "softTakeover": true
+   }
+  },
+  {
+   "id": "s2mk3-89",
+   "hid": {
+    "field": "fx1"
+   },
+   "layer": "",
+   "control": "fx.1.slot.1.on",
+   "hidFeedback": {
+    "field": "fx1",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-90",
+   "hid": {
+    "field": "fx2"
+   },
+   "layer": "",
+   "control": "fx.1.slot.2.on",
+   "hidFeedback": {
+    "field": "fx2",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-91",
+   "hid": {
+    "field": "fx3"
+   },
+   "layer": "",
+   "control": "fx.1.slot.3.on",
+   "hidFeedback": {
+    "field": "fx3",
+    "kind": "led"
+   }
+  },
+  {
+   "id": "s2mk3-92",
+   "hid": {
+    "field": "fx4"
+   },
+   "layer": "",
+   "control": "fx.1.on",
+   "hidFeedback": {
+    "field": "fx4",
+    "kind": "led"
+   }
+  }
+ ],
+ "notes": "documented-protocol: built from the report layout in Mixxx's open-source S2 MK3 script. UNTESTED ON HARDWARE. Tempo fader direction, LED colours and the main-gain knob (left unmapped; hardware-controlled per Mixxx) need verification on a real unit.",
+ "support": "documented-protocol",
+ "createdAt": 0,
+ "updatedAt": 0
+}

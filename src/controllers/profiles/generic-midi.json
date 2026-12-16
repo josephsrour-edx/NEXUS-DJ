@@ -1,0 +1,16 @@
+{
+ "id": "builtin.generic-midi",
+ "name": "Generic MIDI (learn from scratch)",
+ "version": 1,
+ "author": "NEXUS DJ",
+ "match": {
+  "namePatterns": []
+ },
+ "transport": "midi",
+ "modifiers": [],
+ "mappings": [],
+ "notes": "Empty profile for any class-compliant MIDI controller. Duplicate it, then use MIDI Learn to assign controls.",
+ "support": "generic",
+ "createdAt": 0,
+ "updatedAt": 0
+}

@@ -1,0 +1,945 @@
+{
+ "id": "ni-traktor-s2-mk3",
+ "name": "Native Instruments Traktor Kontrol S2 MK3 (HID)",
+ "support": "documented-protocol",
+ "sources": [
+  "https://github.com/mixxxdj/mixxx/blob/main/res/controllers/Traktor-Kontrol-S2-MK3-hid-scripts.js",
+  "https://github.com/mixxxdj/mixxx/blob/main/res/controllers/Traktor%20Kontrol%20S2%20MK3.hid.xml"
+ ],
+ "notes": "Report layout transcribed from Mixxx's open-source S2 MK3 HID script (offsets there include the report-id byte; here they are WebHID data offsets = Mixxx offset - 1). Untested on hardware by NEXUS DJ. Jog: 32-bit LE word, low 10 bits = wrapping tick counter, upper 22 bits = 100 kHz timestamp (unused here). Mixxx uses 600 ticks per revolution for this wheel. Knobs/faders are 12-bit (0..4095). LED values 0x7E = on, 0x7C = dimmed (Mixxx defaults); pad LEDs take a colour-palette index, so pad colours are not verified.",
+ "filters": [
+  {
+   "vendorId": 6092,
+   "productId": 5904,
+   "usagePage": 65281,
+   "usage": 1
+  }
+ ],
+ "inputs": [
+  {
+   "name": "deck1.reverse",
+   "report": 1,
+   "offset": 0,
+   "mask": 1,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.flux",
+   "report": 1,
+   "offset": 0,
+   "mask": 2,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.add_track",
+   "report": 1,
+   "offset": 0,
+   "mask": 4,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.maximize_library",
+   "report": 1,
+   "offset": 0,
+   "mask": 8,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.grid",
+   "report": 1,
+   "offset": 0,
+   "mask": 16,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.shift",
+   "report": 1,
+   "offset": 0,
+   "mask": 32,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.mode_hotcues",
+   "report": 1,
+   "offset": 0,
+   "mask": 64,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.mode_samples",
+   "report": 1,
+   "offset": 0,
+   "mask": 128,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.reverse",
+   "report": 1,
+   "offset": 3,
+   "mask": 4,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.flux",
+   "report": 1,
+   "offset": 3,
+   "mask": 8,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.add_track",
+   "report": 1,
+   "offset": 3,
+   "mask": 16,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.maximize_library",
+   "report": 1,
+   "offset": 3,
+   "mask": 32,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.grid",
+   "report": 1,
+   "offset": 3,
+   "mask": 64,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.shift",
+   "report": 1,
+   "offset": 3,
+   "mask": 128,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.mode_hotcues",
+   "report": 1,
+   "offset": 4,
+   "mask": 1,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.mode_samples",
+   "report": 1,
+   "offset": 4,
+   "mask": 2,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.sync",
+   "report": 1,
+   "offset": 1,
+   "mask": 1,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.keylock",
+   "report": 1,
+   "offset": 1,
+   "mask": 2,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.cue",
+   "report": 1,
+   "offset": 1,
+   "mask": 4,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.play",
+   "report": 1,
+   "offset": 1,
+   "mask": 8,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.pad1",
+   "report": 1,
+   "offset": 1,
+   "mask": 16,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.pad2",
+   "report": 1,
+   "offset": 1,
+   "mask": 32,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.pad3",
+   "report": 1,
+   "offset": 1,
+   "mask": 64,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.pad4",
+   "report": 1,
+   "offset": 1,
+   "mask": 128,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.pad5",
+   "report": 1,
+   "offset": 2,
+   "mask": 1,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.pad6",
+   "report": 1,
+   "offset": 2,
+   "mask": 2,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.pad7",
+   "report": 1,
+   "offset": 2,
+   "mask": 4,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.pad8",
+   "report": 1,
+   "offset": 2,
+   "mask": 8,
+   "kind": "button"
+  },
+  {
+   "name": "fx1",
+   "report": 1,
+   "offset": 2,
+   "mask": 16,
+   "kind": "button"
+  },
+  {
+   "name": "fx2",
+   "report": 1,
+   "offset": 2,
+   "mask": 32,
+   "kind": "button"
+  },
+  {
+   "name": "fx3",
+   "report": 1,
+   "offset": 2,
+   "mask": 64,
+   "kind": "button"
+  },
+  {
+   "name": "fx4",
+   "report": 1,
+   "offset": 2,
+   "mask": 128,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.pfl",
+   "report": 1,
+   "offset": 3,
+   "mask": 1,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.pfl",
+   "report": 1,
+   "offset": 3,
+   "mask": 2,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.sync",
+   "report": 1,
+   "offset": 4,
+   "mask": 4,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.keylock",
+   "report": 1,
+   "offset": 4,
+   "mask": 8,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.cue",
+   "report": 1,
+   "offset": 4,
+   "mask": 16,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.play",
+   "report": 1,
+   "offset": 4,
+   "mask": 32,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.pad1",
+   "report": 1,
+   "offset": 4,
+   "mask": 64,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.pad2",
+   "report": 1,
+   "offset": 4,
+   "mask": 128,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.pad3",
+   "report": 1,
+   "offset": 5,
+   "mask": 1,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.pad4",
+   "report": 1,
+   "offset": 5,
+   "mask": 2,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.pad5",
+   "report": 1,
+   "offset": 5,
+   "mask": 4,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.pad6",
+   "report": 1,
+   "offset": 5,
+   "mask": 8,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.pad7",
+   "report": 1,
+   "offset": 5,
+   "mask": 16,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.pad8",
+   "report": 1,
+   "offset": 5,
+   "mask": 32,
+   "kind": "button"
+  },
+  {
+   "name": "quantize",
+   "report": 1,
+   "offset": 5,
+   "mask": 64,
+   "kind": "button"
+  },
+  {
+   "name": "mic_talkover",
+   "report": 1,
+   "offset": 5,
+   "mask": 128,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.load",
+   "report": 1,
+   "offset": 6,
+   "mask": 1,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.beatjump_push",
+   "report": 1,
+   "offset": 6,
+   "mask": 2,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.loop_push",
+   "report": 1,
+   "offset": 6,
+   "mask": 4,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.load",
+   "report": 1,
+   "offset": 6,
+   "mask": 8,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.beatjump_push",
+   "report": 1,
+   "offset": 6,
+   "mask": 16,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.loop_push",
+   "report": 1,
+   "offset": 6,
+   "mask": 32,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.jog_touch",
+   "report": 1,
+   "offset": 7,
+   "mask": 64,
+   "kind": "button"
+  },
+  {
+   "name": "deck2.jog_touch",
+   "report": 1,
+   "offset": 7,
+   "mask": 128,
+   "kind": "button"
+  },
+  {
+   "name": "deck1.browse",
+   "report": 1,
+   "offset": 8,
+   "mask": 15,
+   "kind": "relative",
+   "bits": 4
+  },
+  {
+   "name": "deck1.beatjump_encoder",
+   "report": 1,
+   "offset": 8,
+   "mask": 240,
+   "kind": "relative",
+   "bits": 4
+  },
+  {
+   "name": "deck2.browse",
+   "report": 1,
+   "offset": 9,
+   "mask": 240,
+   "kind": "relative",
+   "bits": 4
+  },
+  {
+   "name": "deck1.loop_encoder",
+   "report": 1,
+   "offset": 9,
+   "mask": 15,
+   "kind": "relative",
+   "bits": 4
+  },
+  {
+   "name": "deck2.loop_encoder",
+   "report": 1,
+   "offset": 10,
+   "mask": 240,
+   "kind": "relative",
+   "bits": 4
+  },
+  {
+   "name": "deck2.beatjump_encoder",
+   "report": 1,
+   "offset": 10,
+   "mask": 15,
+   "kind": "relative",
+   "bits": 4
+  },
+  {
+   "name": "deck1.jog",
+   "report": 1,
+   "offset": 11,
+   "width": 32,
+   "mask": 1023,
+   "kind": "jog",
+   "bits": 10
+  },
+  {
+   "name": "deck2.jog",
+   "report": 1,
+   "offset": 15,
+   "width": 32,
+   "mask": 1023,
+   "kind": "jog",
+   "bits": 10
+  },
+  {
+   "name": "deck1.tempo",
+   "report": 2,
+   "offset": 0,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck1.volume",
+   "report": 2,
+   "offset": 2,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "crossfader",
+   "report": 2,
+   "offset": 4,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck2.volume",
+   "report": 2,
+   "offset": 6,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck2.tempo",
+   "report": 2,
+   "offset": 8,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck1.gain",
+   "report": 2,
+   "offset": 10,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck1.eq_high",
+   "report": 2,
+   "offset": 12,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck1.eq_mid",
+   "report": 2,
+   "offset": 14,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck1.eq_low",
+   "report": 2,
+   "offset": 16,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck1.filter",
+   "report": 2,
+   "offset": 18,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "main_gain",
+   "report": 2,
+   "offset": 20,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "sampler_gain",
+   "report": 2,
+   "offset": 22,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "phones_mix",
+   "report": 2,
+   "offset": 24,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "phones_gain",
+   "report": 2,
+   "offset": 26,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck2.gain",
+   "report": 2,
+   "offset": 28,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck2.eq_high",
+   "report": 2,
+   "offset": 30,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck2.eq_mid",
+   "report": 2,
+   "offset": 32,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck2.eq_low",
+   "report": 2,
+   "offset": 34,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  },
+  {
+   "name": "deck2.filter",
+   "report": 2,
+   "offset": 36,
+   "width": 16,
+   "mask": 65535,
+   "max": 4095,
+   "kind": "absolute"
+  }
+ ],
+ "outputs": [
+  {
+   "report": 128,
+   "length": 61,
+   "fields": [
+    {
+     "name": "deck1.reverse",
+     "offset": 0,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.flux",
+     "offset": 1,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.add_track",
+     "offset": 2,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.maximize_library",
+     "offset": 3,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.grid",
+     "offset": 4,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.shift",
+     "offset": 5,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.mode_hotcues",
+     "offset": 6,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.mode_samples",
+     "offset": 7,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.sync",
+     "offset": 8,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.keylock",
+     "offset": 9,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.cue",
+     "offset": 10,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.play",
+     "offset": 11,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.reverse",
+     "offset": 39,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.flux",
+     "offset": 40,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.add_track",
+     "offset": 41,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.maximize_library",
+     "offset": 42,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.grid",
+     "offset": 43,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.shift",
+     "offset": 44,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.mode_hotcues",
+     "offset": 45,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.mode_samples",
+     "offset": 46,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.sync",
+     "offset": 47,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.keylock",
+     "offset": 48,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.cue",
+     "offset": 49,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.play",
+     "offset": 50,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.pad1",
+     "offset": 12,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.pad1",
+     "offset": 51,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.pad2",
+     "offset": 13,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.pad2",
+     "offset": 52,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.pad3",
+     "offset": 14,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.pad3",
+     "offset": 53,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.pad4",
+     "offset": 15,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.pad4",
+     "offset": 54,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.pad5",
+     "offset": 16,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.pad5",
+     "offset": 55,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.pad6",
+     "offset": 17,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.pad6",
+     "offset": 56,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.pad7",
+     "offset": 18,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.pad7",
+     "offset": 57,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.pad8",
+     "offset": 19,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.pad8",
+     "offset": 58,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "fx1",
+     "offset": 21,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "fx2",
+     "offset": 22,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "fx3",
+     "offset": 23,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "fx4",
+     "offset": 24,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck1.pfl",
+     "offset": 25,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "deck2.pfl",
+     "offset": 26,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "quantize",
+     "offset": 59,
+     "on": 126,
+     "off": 124
+    },
+    {
+     "name": "mic_talkover",
+     "offset": 60,
+     "on": 126,
+     "off": 124
+    }
+   ]
+  }
+ ]
+}

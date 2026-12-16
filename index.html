@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0d10" />
+    <link rel="icon" href="data:," />
+    <title>NEXUS DJ</title>
+    <style>
+      /* critical inline styles so the start overlay renders before CSS loads */
+      html, body { margin: 0; height: 100%; background: #0b0d10; color: #d9dee7; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+      #nx-start { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #16202c 0%, #0b0d10 70%); cursor: pointer; }
+      #nx-start.hidden { display: none; }
+      #nx-start .card { text-align: center; padding: 40px 56px; border: 1px solid #263040; border-radius: 14px; background: rgba(18, 22, 27, 0.92); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+      #nx-start h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: 0.18em; font-weight: 700; }
+      #nx-start h1 b { color: #2fa8ff; }
+      #nx-start p { margin: 6px 0; color: #8a94a6; font-size: 14px; }
+      #nx-start button { margin-top: 18px; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0.06em; padding: 12px 34px; border-radius: 8px; border: 1px solid #2fa8ff; background: #2fa8ff; color: #04121f; cursor: pointer; }
+      #nx-start button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+      #nx-start [data-start-status] { min-height: 1.4em; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="nx-start" role="dialog" aria-modal="true" aria-labelledby="nx-start-title">
+      <div class="card">
+        <h1 id="nx-start-title">NEXUS <b>DJ</b></h1>
+        <p>Browsers only allow audio after a click or key press.</p>
+        <button type="button" autofocus>Click to start audio</button>
+        <p data-start-status></p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

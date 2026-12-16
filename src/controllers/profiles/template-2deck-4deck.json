@@ -1,0 +1,50 @@
+{
+ "id": "builtin.template-2deck-4deck",
+ "name": "Template: 2-deck controller \u2192 4 decks (deck toggles + shift)",
+ "version": 1,
+ "author": "NEXUS DJ",
+ "match": {
+  "namePatterns": []
+ },
+ "transport": "midi",
+ "modifiers": [
+  {
+   "layer": "shift",
+   "source": {
+    "type": "note",
+    "channel": 0,
+    "number": -1
+   },
+   "mode": "momentary"
+  },
+  {
+   "layer": "deck3",
+   "source": {
+    "type": "note",
+    "channel": 0,
+    "number": -1
+   },
+   "mode": "toggle",
+   "deckRemap": {
+    "1": 3
+   }
+  },
+  {
+   "layer": "deck4",
+   "source": {
+    "type": "note",
+    "channel": 1,
+    "number": -1
+   },
+   "mode": "toggle",
+   "deckRemap": {
+    "2": 4
+   }
+  }
+ ],
+ "mappings": [],
+ "notes": "Template: three modifiers (shift, left deck 1<->3 toggle, right deck 2<->4 toggle) whose sources are unassigned (number -1 never matches a note). Learn each modifier button in the profile editor, then learn deck 1/2 controls in the base layer; they follow to decks 3/4 while the toggles are on.",
+ "support": "generic",
+ "createdAt": 0,
+ "updatedAt": 0
+}

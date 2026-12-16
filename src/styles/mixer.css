@@ -1,0 +1,121 @@
+/* ───────── mixer ───────── */
+.mixer {
+  container-type: size; container-name: mixer;
+  display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden;
+  padding: 5px; background: linear-gradient(#14181e, #101318); border: 1px solid var(--line); border-radius: 6px;
+}
+.mixer-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 5px; }
+.ch-strips { display: grid; gap: 3px; min-height: 0; }
+.ch-strip {
+  --deck: var(--accent);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; min-width: 0;
+  padding: 3px 2px; background: #12161b; border: 1px solid #1e242c; border-radius: 4px; overflow: hidden;
+}
+.ch-num { width: 100%; text-align: center; font-weight: 800; font-size: 11px; color: #000; background: var(--deck); border-radius: 2px; line-height: 14px; flex: none; }
+.eq-row { display: flex; align-items: center; gap: 1px; flex: none; }
+.eq-row .nx-cbtn.kill { width: 16px; height: 16px; padding: 0; font-size: 8px; --bc: var(--err); border-radius: 3px; }
+.ch-fxassign { display: flex; gap: 2px; flex: none; }
+.ch-fxassign .nx-cbtn { height: 16px; font-size: 8px; padding: 0 3px; --bc: #c06bff; }
+.ch-strip .nx-cbtn.pfl { height: 20px; width: 100%; max-width: 54px; --bc: var(--warn); flex: none; }
+.ch-fader-row { flex: 1 1 auto; min-height: 36px; display: flex; gap: 4px; align-items: stretch; justify-content: center; width: 100%; }
+.ch-fader-row .nx-vu { width: 7px; }
+.ch-fader-row .nx-fader { height: 100%; }
+.ch-strip .xf-assign { width: 100%; max-width: 54px; height: 17px; font-size: 8.5px; flex: none; }
+.ch-strip .nx-knob .k-label { font-size: 8px; }
+
+.master-sec { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 0; padding: 3px; background: #12161b; border: 1px solid #1e242c; border-radius: 4px; overflow: hidden; }
+.sec-title { font-size: 8.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); align-self: stretch; text-align: center; border-bottom: 1px solid #222932; padding-bottom: 1px; flex: none; }
+.master-vu { flex: 1 1 auto; min-height: 50px; display: flex; justify-content: center; width: 100%; }
+.master-vu .nx-vu { width: 18px; }
+.knob-row { display: flex; gap: 4px; justify-content: center; flex: none; }
+
+.xf-sec { display: flex; align-items: center; gap: 6px; padding: 2px 6px; flex: none; background: #12161b; border: 1px solid #1e242c; border-radius: 4px; height: 38px; }
+.xf-sec .nx-fader.xfader { flex: 1 1 auto; }
+.xf-sec .nx-fader.xfader .f-cap { width: 20px; }
+.xf-side { font-size: 10px; font-weight: 800; color: var(--muted); }
+.xf-sec .nx-knob .k-label { display: none; }
+
+/* recorder */
+.rec-panel { display: flex; flex-direction: column; gap: 3px; align-items: stretch; width: 100%; flex: none; }
+.rec-row { display: flex; gap: 3px; align-items: center; justify-content: space-between; }
+.nx-cbtn.rec { --bc: var(--err); padding: 0 6px; height: 20px; }
+.rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--err); display: inline-block; }
+.rec-panel.recording .rec-dot { animation: nx-pulse 1s infinite; }
+.rec-time { font-family: var(--mono); font-size: 11px; color: #fff; }
+.rec-level { height: 4px; background: #1f252d; border-radius: 2px; overflow: hidden; }
+.rec-level-fill { height: 100%; width: 0; background: var(--ok); }
+.rec-level.clip .rec-level-fill { background: var(--err); }
+.rec-panel .nx-select.xs { flex: 1 1 auto; min-width: 0; }
+.rec-est { font-size: 9px; color: var(--muted); text-align: center; min-height: 11px; }
+.rec-links a { display: block; font-size: 9.5px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+.rec-links a:hover { text-decoration: underline; }
+.rec-panel .nx-btn.xs { width: 100%; }
+
+/* compact mixer: 2×2 knob grid per strip, no trim / FX assign / kill */
+.mixer.compact .mixer-main { grid-template-columns: minmax(0, 1fr) 74px; }
+.mixer.compact .ch-strip { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; justify-items: center; align-items: center; column-gap: 1px; row-gap: 2px; }
+.mixer.compact .ch-fader-row { align-self: stretch; }
+.mixer.compact .ch-strip > * { grid-column: 1 / -1; }
+.mixer.compact .ch-strip > .eq-row, .mixer.compact .ch-strip > .nx-knob { grid-column: auto; }
+.mixer.compact .ch-strip > .trim, .mixer.compact .ch-fxassign, .mixer.compact .eq-row .kill { display: none; }
+.mixer.compact .ch-strip .nx-knob { --ks: 19px; min-width: 0; }
+.mixer.compact .ch-strip { padding: 3px 1px; }
+.mixer.compact .rec-time { display: none; }
+.mixer.compact .rec-row { justify-content: center; }
+.mixer.compact .ch-strip .nx-knob .k-label { font-size: 7px; }
+.mixer.compact .ch-fader-row { min-height: 30px; }
+.mixer.compact .master-sec .nx-knob { --ks: 22px; }
+.mixer.compact .rec-panel .rec-row:nth-of-type(3), .mixer.compact .rec-est, .mixer.compact .rec-panel .rec-row:last-of-type { display: none; }
+@container mixer (max-height: 420px) {
+  .ch-strip .nx-knob { --ks: 24px; }
+  .ch-strip .nx-knob .k-label { font-size: 7.5px; }
+  .master-sec .nx-knob { --ks: 24px; }
+  .rec-est, .rec-links:empty { display: none; }
+}
+@container mixer (max-height: 340px) {
+  .ch-strip .ch-fxassign { display: none; }
+  .rec-panel .rec-row:nth-of-type(3), .rec-panel .rec-row:last-of-type { display: none; }
+  .ch-strip .nx-knob .k-label { display: none; }
+}
+@container mixer (max-height: 290px) {
+  .ch-strip > .trim { display: none; }
+  .master-sec .nx-knob .k-label { display: none; }
+}
+@container mixer (max-height: 230px) {
+  .mixer.compact .ch-strip .nx-knob .k-label, .ch-strip .xf-assign { display: none; }
+  .master-sec > .sec-title:nth-of-type(2), .master-sec > .knob-row:nth-of-type(2), .rec-panel .sec-title { display: none; }
+}
+
+/* ───────── FX panel ───────── */
+.fx-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; min-height: 0; }
+.fx-unit { display: flex; flex-direction: column; gap: 4px; padding: 5px 6px; background: var(--bg1); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+.fx-unit.enabled { border-color: color-mix(in srgb, #c06bff 55%, var(--line)); }
+.fx-unit-head { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.fx-name { font-weight: 800; font-size: 11px; letter-spacing: 0.06em; color: #d9b3ff; margin-right: 2px; }
+.nx-cbtn.fx-on { --bc: #c06bff; }
+.fx-beats { display: inline-flex; gap: 2px; align-items: center; }
+.fx-assign { display: inline-flex; gap: 2px; align-items: center; margin-left: auto; }
+.fx-assign .nx-cbtn { --bc: #c06bff; min-width: 20px; }
+.fx-unit-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 4px; }
+.fx-slot { display: flex; flex-direction: column; gap: 3px; padding: 4px; background: #12161b; border: 1px solid #1e242c; border-radius: 4px; min-width: 0; }
+.fx-slot.off-type .fx-params { opacity: 0.35; }
+.fx-slot-head { display: flex; gap: 2px; align-items: center; min-width: 0; }
+.fx-type { flex: 1 1 auto; min-width: 0; height: 20px; font-size: 10.5px; padding: 0 3px; }
+.fx-params { display: flex; justify-content: space-around; gap: 2px; }
+.fx-params .nx-knob { min-width: 0; }
+.fx-params .nx-knob .k-label { max-width: 52px; overflow: hidden; text-overflow: ellipsis; }
+.fx-drywet { display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+/* ───────── sampler ───────── */
+.sampler-panel { display: flex; flex-direction: column; gap: 4px; padding: 5px 6px; background: var(--bg1); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+.smp-editor { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.smp-sel-label { font-size: 11px; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 60px; max-width: 220px; }
+.smp-vu { height: 28px; flex-direction: column; }
+.smp-vu.nx-vu.v { width: 10px; }
+.smp-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: 30px; gap: 3px; }
+.nx-cbtn.smp { position: relative; }
+.nx-cbtn.smp.selected { outline: 1px solid var(--accent); outline-offset: 1px; }
+.nx-cbtn.smp.lit { --bc: var(--pc); }
+.smp-num { position: absolute; left: 3px; top: 1px; font-size: 8px; opacity: 0.6; }
+.smp-name { font-size: 9.5px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.smp-meta { font-size: 7.5px; opacity: 0.75; }

@@ -6,6 +6,10 @@
 /// <reference lib="webworker" />
 import * as ort from 'onnxruntime-web';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm?url';
+// The runtime's JS glue must be loaded as its own file: its WASM threads start workers from the glue's
+// own URL. If it is bundled into this worker (production build), those threads start *this* script
+// instead and separation hangs at 0 % forever.
+import mjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.jsep.mjs?url';
 import { HT_SEGMENT } from './htdemucs';
 import { separateTrack } from './pipeline';
 import type { StemsWorkerReply, StemsWorkerRequest, StemBackend } from './protocol';
@@ -30,7 +34,7 @@ async function hasWebGpu(): Promise<boolean> {
 
 async function loadModel(url: string, prefer: 'auto' | 'gpu' | 'cpu', threads: number): Promise<void> {
   if (session && modelUrlLoaded === url) return;
-  ort.env.wasm.wasmPaths = { wasm: wasmUrl };
+  ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: mjsUrl };
   ort.env.wasm.numThreads = (globalThis as { crossOriginIsolated?: boolean }).crossOriginIsolated ? threads : 1;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Stem model not found at ${url} (HTTP ${res.status}). Run "npm run stems:model" once, then reload.`);

@@ -2,7 +2,7 @@
  * Main thread ⇄ deck worklet protocol. Shared by deck.ts (main) and
  * deck.worklet.ts (audio thread). Pure data — no DOM.
  */
-import type { JogMode } from '../../core/types';
+import type { JogMode, StemPcm } from '../../core/types';
 
 /** Indices into the published state Float64Array (SAB or posted copy). */
 export const S = {
@@ -23,7 +23,8 @@ export const S = {
   QUANTA: 14, // number of process() calls
   STRETCH: 15, // 1 if the time-stretch renderer is audible
   CLIP: 16, // output peak over the last publish interval
-  COUNT: 17,
+  STEMS: 17, // 1 if stems are attached in the worklet
+  COUNT: 18,
 } as const;
 
 export type DeckCommand =
@@ -48,7 +49,11 @@ export type DeckCommand =
   | { t: 'slip'; on: boolean }
   | { t: 'slip-hold'; on: boolean } // force slip shadow (roll/censor) regardless of slip mode
   | { t: 'slip-return' }
-  | { t: 'censor'; on: boolean };
+  | { t: 'censor'; on: boolean }
+  /** Stems for the loaded track (null = drop). `trackLength` guards against a stale track. */
+  | { t: 'stems'; stems: StemPcm | null }
+  /** Target gains, STEM_NAMES order (vocals, drums, bass, melody), 0..1. */
+  | { t: 'stem-gains'; g: number[] };
 
 export type DeckReply =
   | { t: 'state'; s: Float64Array }

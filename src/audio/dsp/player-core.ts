@@ -10,8 +10,9 @@
  *
  * Nothing in process() allocates.
  */
-import type { JogMode } from '../../core/types';
+import type { JogMode, StemPcm } from '../../core/types';
 import { WsolaStretcher, hermite, type StretchSource } from './stretch';
+import { StemMix } from './stem-mix';
 
 const EMPTY = new Float32Array(0);
 
@@ -98,6 +99,8 @@ export class PlayerCore implements StretchSource {
   private gate = 0;
   private readonly gateStep: number;
   readonly stretcher: WsolaStretcher;
+  /** Stem re-mixer (inactive = plain mix, zero overhead beyond one flag test). */
+  readonly stems: StemMix;
 
   endedCount = 0;
   peak = 0;
@@ -106,6 +109,7 @@ export class PlayerCore implements StretchSource {
   constructor(outRate: number) {
     this.outRate = outRate;
     this.stretcher = new WsolaStretcher(outRate);
+    this.stems = new StemMix(outRate);
     this.blendStep = 1 / Math.round(outRate * 0.006);
     this.gateStep = 1 / Math.round(outRate * 0.003);
     this.setStartTime(0);
@@ -114,6 +118,7 @@ export class PlayerCore implements StretchSource {
 
   // ───────── loading ─────────
   load(L: Float32Array, R: Float32Array, length: number, srcRate: number, posSec = 0): void {
+    this.stems.clear(); // stems belong to the previous track
     this.L = L;
     this.R = R;
     this.length = length;
@@ -135,6 +140,7 @@ export class PlayerCore implements StretchSource {
   }
 
   unload(): void {
+    this.stems.clear();
     this.L = EMPTY;
     this.R = EMPTY;
     this.length = 0;
@@ -337,8 +343,19 @@ export class PlayerCore implements StretchSource {
     const im1 = i0 > 0 ? i0 - 1 : 0;
     const i1 = i0 + 1 < len ? i0 + 1 : i0;
     const i2 = i0 + 2 < len ? i0 + 2 : i1;
+    const m = this.stems;
+    if (m.active) {
+      this.readL = hermite(m.l(L, im1), m.l(L, i0), m.l(L, i1), m.l(L, i2), t);
+      this.readR = hermite(m.r(R, im1), m.r(R, i0), m.r(R, i1), m.r(R, i2), t);
+      return;
+    }
     this.readL = hermite(L[im1], L[i0], L[i1], L[i2], t);
     this.readR = hermite(R[im1], R[i0], R[i1], R[i2], t);
+  }
+
+  /** Attach stems for the loaded track (must match its length). Returns false if rejected. */
+  setStems(stems: StemPcm | null): boolean {
+    return this.stems.set(stems, this.length);
   }
 
   /** Render n frames. Never allocates. */
@@ -369,7 +386,9 @@ export class PlayerCore implements StretchSource {
     let peak = this.peak;
     let stretchAudible = false;
 
+    const stems = this.stems;
     for (let i = 0; i < n; i++) {
+      stems.tick();
       let v: number;
       if (scrubbing) {
         v = vA + ((vB - vA) * (i + 1)) / n;

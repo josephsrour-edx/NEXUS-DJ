@@ -25,6 +25,35 @@ export interface PcmData {
   duration: number; // seconds
 }
 
+// ───────────────────────────── Stems ─────────────────────────────
+/** User-facing stems, in UI order. `melody` = everything that is not vocals, drums or bass. */
+export const STEM_NAMES = ['vocals', 'drums', 'bass', 'melody'] as const;
+export type StemName = (typeof STEM_NAMES)[number];
+/**
+ * Separated stems of one track, sample-aligned with the deck's PCM (same rate and length).
+ * Only vocals, drums and bass are stored (16-bit, `scale` = value of one LSB); `melody` is the
+ * residual mix − vocals − drums − bass, so all stems at unity reproduce the original bit-exactly.
+ * Index 0..2 of L/R = vocals, drums, bass.
+ */
+export interface StemPcm {
+  sampleRate: number;
+  length: number;
+  scale: number;
+  L: Int16Array[];
+  R: Int16Array[];
+}
+/** Per-deck stem status, for the UI. */
+export interface StemDeckState {
+  status: 'none' | 'queued' | 'separating' | 'ready' | 'error' | 'unavailable';
+  /** 0..1 while separating. */
+  progress: number;
+  /** Gain per stem (0..1, STEM_NAMES order). 0 = muted. */
+  gains: number[];
+  /** Mute flags (STEM_NAMES order); a muted stem keeps its gain for un-mute. */
+  muted: boolean[];
+  error?: string;
+}
+
 // ───────────────────────────── Analysis ─────────────────────────────
 /** Beat grid. Constant tempo = one anchor. Variable tempo = several anchors. */
 export interface BeatGridAnchor {
@@ -402,7 +431,15 @@ export interface IDeck {
   saveLoop(slot?: number): CuePoint | null;
   setSlip(on: boolean): void;
   setCensor(on: boolean): void;
-  on(ev: 'state' | 'loaded' | 'cues' | 'grid', cb: () => void): () => void;
+  // stems (optional: a deck without stem support ignores them)
+  /** Attach separated stems for the loaded track (must match its length/rate), or null to drop them. */
+  setStems?(stems: StemPcm | null): void;
+  hasStems?(): boolean;
+  /** Stem gain 0..1 (de-zippered on the audio thread). */
+  setStemGain?(stem: StemName, gain: number): void;
+  setStemMute?(stem: StemName, muted: boolean): void;
+  getStemMix?(): { gains: number[]; muted: boolean[] };
+  on(ev: 'state' | 'loaded' | 'cues' | 'grid' | 'stems', cb: () => void): () => void;
 }
 
 // ───────────────────────────── Mixer ─────────────────────────────

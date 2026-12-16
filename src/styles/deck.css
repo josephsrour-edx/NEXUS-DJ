@@ -155,3 +155,26 @@
   .deck-keyblock { display: none; }
   .deck-head { grid-template-columns: auto minmax(0, 1fr) auto auto; }
 }
+
+/* ───── stems ───── */
+.deck-buttons.stems { position: relative; }
+.nx-cbtn.stem { position: relative; font-weight: 600; letter-spacing: 0.02em; }
+.nx-cbtn.stem-vocals { --bc: #ff5c8a; }
+.nx-cbtn.stem-drums { --bc: #ffc23d; }
+.nx-cbtn.stem-bass { --bc: #3fa9ff; }
+.nx-cbtn.stem-melody { --bc: #4fdc8b; }
+.nx-cbtn.stem .stem-label { display: block; width: 100%; }
+.nx-cbtn.stem .stem-name { position: relative; }
+/* level bar along the bottom edge: the stem's volume */
+.nx-cbtn.stem .stem-fill { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--bc); transform-origin: left; transform: scaleX(0); transition: transform 60ms linear; }
+.nx-cbtn.stem:disabled { opacity: 0.35; cursor: default; }
+.nx-cbtn.stem:not(.lit):not(:disabled) { color: var(--text2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--bc) 60%, transparent); }
+.nx-cbtn.stem.partial { color: color-mix(in srgb, #fff 75%, var(--bc)); }
+.nx-cbtn.stem-macro { --bc: #c58bff; flex: 0 0 auto; }
+.nx-cbtn.stem-macro:disabled { opacity: 0.35; }
+.nx-cbtn.stem-status { display: none; flex: 0 1 auto; font-family: var(--mono); font-size: 10px; color: var(--text2); white-space: nowrap; }
+.nx-cbtn.stem-status.show { display: inline-flex; align-items: center; }
+.nx-cbtn.stem-status.error { color: #ffb4b4; border-color: var(--err); }
+.deck-buttons.stems.ready .stem-status { display: none; }
+.deck-buttons.stems .stem-progress { position: absolute; left: 33px; right: 0; bottom: -2px; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); pointer-events: none; }
+.deck-buttons.stems.off .nx-cbtn { opacity: 0.25; }

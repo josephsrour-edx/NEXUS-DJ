@@ -13,9 +13,13 @@
  * All buffers are allocated in the constructor; next() never allocates.
  */
 
+import type { StemMix } from './stem-mix';
+
 export interface StretchSource {
   L: Float32Array;
   R: Float32Array;
+  /** Optional stem re-mixer; when active, source samples are read through it. */
+  readonly stems?: StemMix;
   length: number;
   loopOn: boolean;
   loopIn: number; // frames
@@ -110,6 +114,8 @@ export class WsolaStretcher {
     const s = this.src!;
     i = this.rawIdx(i);
     if (i < 0 || i >= s.length) return 0;
+    const m = s.stems;
+    if (m && m.active) return m.l(s.L, i) + m.r(s.R, i);
     return s.L[i] + s.R[i];
   }
 
@@ -133,7 +139,10 @@ export class WsolaStretcher {
     const L = s.L;
     const R = s.R;
     const len = s.length;
-    for (let i = 0; i < N; i++) {
+    const m = s.stems && s.stems.active ? s.stems : null;
+    if (m) {
+      this.synthStems(m, L, R, len, start, dir, step);
+    } else for (let i = 0; i < N; i++) {
       const x = start + dir * i * step;
       let i0 = Math.floor(x);
       const t = x - i0;
@@ -154,6 +163,28 @@ export class WsolaStretcher {
     this.prevStep = step;
     this.prevDir = dir;
     this.havePrev = true;
+  }
+
+  /** Grain overlap-add reading through the stem re-mixer (same maths as the plain path). */
+  private synthStems(m: StemMix, L: Float32Array, R: Float32Array, len: number, start: number, dir: number, step: number): void {
+    const { N, bufL, bufR, win } = this;
+    for (let i = 0; i < N; i++) {
+      const x = start + dir * i * step;
+      let i0 = Math.floor(x);
+      const t = x - i0;
+      i0 = this.rawIdx(i0);
+      const im1 = this.rawIdx(i0 - 1);
+      const i1 = this.rawIdx(i0 + 1);
+      const i2 = this.rawIdx(i0 + 2);
+      const w = win[i];
+      if (i0 >= 1 && i2 < len && im1 >= 0) {
+        bufL[i] += w * hermite(m.l(L, im1), m.l(L, i0), m.l(L, i1), m.l(L, i2), t);
+        bufR[i] += w * hermite(m.r(R, im1), m.r(R, i0), m.r(R, i1), m.r(R, i2), t);
+      } else if (i0 >= 0 && i0 < len) {
+        bufL[i] += w * m.l(L, i0);
+        bufR[i] += w * m.r(R, i0);
+      }
+    }
   }
 
   /** Returns the integer offset (relative to `target`) that best continues `natural`. */

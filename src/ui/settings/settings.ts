@@ -6,13 +6,15 @@ import { audioTab } from './audio-tab';
 import { controllersTab } from './controllers-tab';
 import { keyboardTab } from './keyboard-tab';
 import { interfaceTab, libraryTab, capabilitiesTab } from './misc-tabs';
+import { stemsTab } from './stems-tab';
 
-export type SettingsTab = 'audio' | 'analysis' | 'controllers' | 'keyboard' | 'interface' | 'library' | 'capabilities';
+export type SettingsTab = 'audio' | 'analysis' | 'controllers' | 'keyboard' | 'stems' | 'interface' | 'library' | 'capabilities';
 const TABS: { id: SettingsTab; label: string; build: (u: Ui, s: Scope) => HTMLElement }[] = [
   { id: 'audio', label: 'Audio', build: audioTab },
   { id: 'analysis', label: 'Analysis', build: analysisTab },
   { id: 'controllers', label: 'MIDI & Controllers', build: controllersTab },
   { id: 'keyboard', label: 'Keyboard', build: keyboardTab },
+  { id: 'stems', label: 'Stems', build: stemsTab },
   { id: 'interface', label: 'Interface', build: interfaceTab },
   { id: 'library', label: 'Library', build: libraryTab },
   { id: 'capabilities', label: 'Capabilities', build: capabilitiesTab },

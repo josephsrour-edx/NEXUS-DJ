@@ -13,6 +13,8 @@ export default defineConfig({
   preview: { headers: isolation, port: 4173 },
   build: { target: 'es2022', sourcemap: true },
   worker: { format: 'es' },
+  // onnxruntime-web loads its .wasm at runtime; pre-bundling would break that resolution
+  optimizeDeps: { exclude: ['onnxruntime-web'] },
   test: {
     environment: 'node',
     include: ['tests/unit/**/*.test.ts', 'src/**/*.test.ts'],

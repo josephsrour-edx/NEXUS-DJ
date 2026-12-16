@@ -29,6 +29,7 @@ src/audio/         Audio Engine agent — IAudioEngine, IDeck (AudioWorklet play
 src/dsp/           DSP agent — IAnalyzer (workers): BPM, grid, downbeat, key, loudness, silence, phrase, waveform; FxFactory effect algorithms
 src/controllers/   MIDI/HID agent — IControllerManager, MIDI engine, HID layer + drivers, mapping engine, MIDI learn, profiles, diagnostics
 src/library/       Library agent — ILibrary on IndexedDB, metadata parsers, import, playlists, smart lists, backups, integrity
+src/stems/         Stems — htdemucs STFT/overlap-add (pure TS), resampler, ONNX worker, job queue, IndexedDB stem cache
 src/ui/            UI agent — all DOM/Canvas views, waveform renderer, layouts, theme
 native/            Desktop agent — Stage B design + bridge interfaces (no packaging before HTML milestone)
 tests/unit         each owner adds tests for their module; QA owns cross-module tests
@@ -42,6 +43,7 @@ Rule: a module imports only `src/core/*` and its own files. `src/app` and
 - **Audio thread** (AudioWorkletGlobalScope): deck players, meters, recorder tap. No allocation in `process()`, no locks, no postMessage per quantum (state is published at ≤ 60 Hz).
 - **Main thread**: UI, control dispatch, mixer parameter automation (AudioParam.setTargetAtTime for de-zippering).
 - **Workers**: analysis (pool of `min(2, cores-1)`), waveform, metadata hashing.
+- **Stems worker** (one): ONNX Runtime Web (WebGPU or WASM threads = Settings → Stems) runs htdemucs per 7.8 s segment; one job at a time, deck jobs before library batches. Stems (vocals, drums, bass as int16, melody = residual) go to the deck worklet as SharedArrayBuffers and are re-mixed per source sample (`src/audio/dsp/stem-mix.ts`), so all stems at unity is bit-exact with the original and key lock / loops / scratch work unchanged.
 - Decoding uses `AudioContext.decodeAudioData` (browser decodes off-thread). Decoded PCM is **transferred** (not copied) into the deck worklet.
 
 ## Audio graph (browser)
@@ -88,7 +90,9 @@ Sampler (S = 1..16) — **audio**: `sampler.S.trigger` momentary · `sampler.S.s
 Recorder — **audio**: `app.record` toggle
 App / pads / browser — **architect (src/app)**:
 `deck.N.load` trigger · `deck.N.pad.K` momentary (K=1..8, acts per pad mode) · `deck.N.pad_mode.<mode>` trigger ·
-`deck.N.shift_pad.K` momentary
+`deck.N.shift_pad.K` momentary ·
+`deck.N.stem.<S>` toggle (on = audible) · `deck.N.stem.<S>.vol` abs — S ∈ {vocals, drums, bass, melody} ·
+`deck.N.stem.acapella` / `stem.instrumental` / `stem.reset` trigger
 UI — **ui**: `app.browser.scroll` relative · `app.browser.up` / `down` trigger · `app.browser.focus_next` trigger ·
 `app.layout.next` trigger · `app.fullscreen` toggle · `app.view.library` toggle
 
@@ -97,6 +101,8 @@ IndexedDB database `nexus-dj` owned by library. Other modules persist via
 `ILibrary.getSetting/setSetting` (keys: `ui`, `audio`, `keyboard`,
 `fxPresets`, `recorder`, `controller.profiles` etc.). Controllers may keep
 profiles in settings or their own object store via library settings.
+Stems live in their own database `nexus-dj-stems` (StemCache, LRU, size limit in settings key `stems`)
+so multi-hundred-MB audio never enters library backups.
 
 ## Native integration points (Stage B)
 | Browser impl | Interface | Native replacement |
@@ -105,6 +111,7 @@ profiles in settings or their own object store via library settings.
 | Web MIDI / WebHID | IControllerManager transports | RtMidi / hidapi / libusb in Electron main process |
 | IndexedDB blobs + FS Access handles | ILibrary sources | real paths (`TrackSource.kind = 'native'`) + SQLite optional |
 | decodeAudioData | IAudioEngine.decode | FFmpeg/libsndfile/dr_libs in native |
+| Stems worker (ORT Web) | StemService worker protocol (`src/stems/protocol.ts`) | ONNX Runtime native (DirectML / CoreML / CUDA) in the engine process, same model + `pipeline.ts` maths |
 
 ## Analysis settings and sync notes
 

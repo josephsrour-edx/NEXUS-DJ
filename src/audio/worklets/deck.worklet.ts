@@ -71,6 +71,8 @@ class DeckProcessor extends scope.AudioWorkletProcessor {
       case 'slip-hold': c.setSlipHold(m.on); break;
       case 'slip-return': c.slipReturn(); break;
       case 'censor': c.setCensor(m.on); break;
+      case 'stems': c.setStems(m.stems); break;
+      case 'stem-gains': c.stems.setGains(m.g); break;
       case 'dispose': this.alive = false; break;
     }
     this.dirty = true;
@@ -112,6 +114,7 @@ class DeckProcessor extends scope.AudioWorkletProcessor {
     a[S.QUANTA] = this.quanta;
     a[S.STRETCH] = c.stretchAudible ? 1 : 0;
     a[S.CLIP] = c.peak;
+    a[S.STEMS] = c.stems.hasStems ? 1 : 0;
     c.peak = 0;
   }
 

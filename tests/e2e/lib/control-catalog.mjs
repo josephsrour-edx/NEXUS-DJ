@@ -1,6 +1,7 @@
 // Expected control ids, derived from docs/ARCHITECTURE.md "Control id catalog" (MUST be registered exactly).
 // Shared by e2e (01-boot) and unit QA tests (profiles reference only real ids).
 export const LOOP_SIZES = ['1_32', '1_16', '1_8', '1_4', '1_2', '1', '2', '4', '8', '16', '32'];
+export const STEMS = ['vocals', 'drums', 'bass', 'melody'];
 export const PAD_MODES = ['hotcue', 'savedloop', 'roll', 'sampler', 'slicer', 'beatjump', 'keyshift', 'custom'];
 
 /** @returns {{ id: string, kind: string, bipolar?: boolean, owner: 'audio'|'app'|'ui' }[]} */
@@ -27,6 +28,8 @@ export function expectedControls() {
     add(`deck.${n}.load`, 'trigger', 'app');
     for (let k = 1; k <= 8; k++) { add(`deck.${n}.pad.${k}`, 'momentary', 'app'); add(`deck.${n}.shift_pad.${k}`, 'momentary', 'app'); }
     for (const m of PAD_MODES) add(`deck.${n}.pad_mode.${m}`, 'trigger', 'app');
+    for (const st of STEMS) { add(`deck.${n}.stem.${st}`, 'toggle', 'app'); add(`deck.${n}.stem.${st}.vol`, 'absolute', 'app'); }
+    for (const x of ['acapella', 'instrumental', 'reset']) add(`deck.${n}.stem.${x}`, 'trigger', 'app');
   }
   for (let c = 1; c <= 4; c++) {
     const m = (name, kind, extra) => add(`mixer.${c}.${name}`, kind, 'audio', extra);

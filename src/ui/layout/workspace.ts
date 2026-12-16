@@ -27,7 +27,7 @@ export const PAIRS: [DeckId, DeckId][] = [[0, 1], [2, 3], [0, 2], [1, 3], [2, 1]
 /** Default panel sizes relative to the viewport (used until the user drags a splitter). */
 export function defaultSizes(layout: LayoutMode, vh: number): { waves: number; browser: number } {
   const f: Record<LayoutMode, [number, number]> = {
-    'four-deck': [0.2, 0.27], 'two-deck': [0.17, 0.3], waveform: [0.4, 0.2], 'compact-mixer': [0.2, 0.25], performance: [0.17, 0.2],
+    'four-deck': [0.2, 0.27], 'two-deck': [0.2, 0.3], waveform: [0.4, 0.2], 'compact-mixer': [0.2, 0.25], performance: [0.17, 0.2],
   };
   const [w, b] = f[layout];
   // short screens: give the decks/mixer a larger share
@@ -77,14 +77,16 @@ export class Workspace {
   /** Rebuild layout-dependent parts when structure-relevant settings change. */
   rebuild(force = false): void {
     const s = this.u.settings;
-    const sig = `${s.layout}|${s.twoDeckPair.join()}|${s.showFxPanel}|${s.showSampler}|${this.libMax}`;
+    const simple = s.uiMode !== 'pro';
+    const sig = `${s.uiMode}|${s.layout}|${s.twoDeckPair.join()}|${s.showFxPanel}|${s.showSampler}|${this.libMax}`;
     if (sig === this.builtSig && !force) return;
     this.builtSig = sig;
     this.layoutScope.dispose();
     this.layoutScope = new Scope();
     const sc = this.layoutScope;
     const u = this.u;
-    const layout = s.layout;
+    // Simple mode always shows the two-deck view; Pro mode offers every layout.
+    const layout: LayoutMode = simple ? 'two-deck' : s.layout;
     const vh = window.innerHeight;
     const def = defaultSizes(layout, vh);
     const wavesH = s.panelSizes[`${layout}.waves`] ?? def.waves;
@@ -92,10 +94,12 @@ export class Workspace {
     const app = this.el;
     for (const l of LAYOUTS) setClass(app, `layout-${l.mode}`, l.mode === layout);
     setClass(app, 'lib-max', this.libMax);
+    setClass(app, 'ui-simple', simple);
+    setClass(app, 'ui-pro', !simple);
     app.style.setProperty('--waves-h', `${wavesH}px`);
     app.style.setProperty('--browser-h', `${browserH}px`);
 
-    const pair = s.twoDeckPair;
+    const pair: [DeckId, DeckId] = simple ? [0, 1] : s.twoDeckPair;
     const laneDecks: DeckId[] = layout === 'two-deck' ? [...pair] : [0, 1, 2, 3];
     this.stack.setDecks(laneDecks);
 
@@ -135,7 +139,7 @@ export class Workspace {
     this.toolsHost.replaceChildren();
     const tools: HTMLElement[] = [];
     if (s.showFxPanel) tools.push(fxPanel(u, sc));
-    if (s.showSampler) tools.push(samplerPanel(u, sc));
+    if (s.showSampler && !simple) tools.push(samplerPanel(u, sc));
     this.toolsHost.append(...tools);
     setClass(this.toolsHost, 'empty', !tools.length);
     setClass(this.toolsHost, 'both', tools.length === 2);
@@ -144,6 +148,7 @@ export class Workspace {
   toggleLibrary(on = !this.libMax): void { this.libMax = on; this.rebuild(); }
 
   nextLayout(): void {
+    if (this.u.settings.uiMode !== 'pro') { this.u.setSettings({ uiMode: 'pro' }); return; }
     const i = LAYOUTS.findIndex((l) => l.mode === this.u.settings.layout);
     this.u.setSettings({ layout: LAYOUTS[(i + 1) % LAYOUTS.length].mode });
   }
@@ -160,6 +165,23 @@ export class Workspace {
     const pairSel = h('select', { class: 'nx-select xs', title: 'Decks shown in 2-deck layout' },
       ...PAIRS.map((p) => h('option', { attrs: { value: p.join(',') }, text: `${p[0] + 1} + ${p[1] + 1}` })));
     pairSel.addEventListener('change', () => { const [a, b] = pairSel.value.split(',').map(Number) as [DeckId, DeckId]; u.setSettings({ twoDeckPair: [a, b] }); });
+    const modeSeg = h('div', { class: 'seg mode-seg', role: 'group', aria: { label: 'Interface mode' } },
+      ...(['simple', 'pro'] as const).map((m) => {
+        const b = h('button', { class: 'seg-btn', text: m === 'simple' ? 'SIMPLE' : 'PRO', title: m === 'simple' ? 'Simple: two decks with the essential controls' : 'Professional: every layout, FX, sampler and advanced deck controls', data: { mode: m }, on: { click: () => u.setSettings({ uiMode: m }) } });
+        sc.add(u.loop.add(() => setClass(b, 'on', u.settings.uiMode === m)));
+        return b;
+      }));
+    const WAVE_STYLES: { v: UiSettings['waveformStyle']; label: string; title: string }[] = [
+      { v: 'rgb', label: 'RGB', title: 'RGB waveform: lows red, mids green, highs blue' },
+      { v: '3band', label: '3-BAND', title: 'Layered 3-band waveform' },
+      { v: 'mono', label: 'MONO', title: 'Single-colour waveform in the deck colour' },
+    ];
+    const waveSeg = h('div', { class: 'seg wave-seg', role: 'group', aria: { label: 'Waveform colours' } },
+      ...WAVE_STYLES.map((w) => {
+        const b = h('button', { class: 'seg-btn', text: w.label, title: w.title, data: { wave: w.v }, on: { click: () => u.setSettings({ waveformStyle: w.v }) } });
+        sc.add(u.loop.add(() => setClass(b, 'on', u.settings.waveformStyle === w.v)));
+        return b;
+      }));
     const masterBpm = h('span', { class: 'tb-bpm' });
     const masterDeck = h('span', { class: 'tb-bpm-deck' });
     const toggle = (label: string, title: string, get: () => boolean, set: () => void) => {
@@ -167,20 +189,26 @@ export class Workspace {
       sc.add(u.loop.add(() => setClass(b, 'lit', get())));
       return b;
     };
+    const samplerBtn = toggle('SAMPLER', 'Show / hide the sampler', () => u.settings.showSampler, () => u.setSettings({ showSampler: !u.settings.showSampler }));
     const el = h('header', { class: 'topbar' },
       h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }), h('span', { text: 'NEXUS' }), h('b', { text: 'DJ' })),
-      layoutBtns, pairSel,
-      h('div', { class: 'tb-master', title: 'Master tempo' }, h('span', { class: 'row-label', text: 'MASTER' }), masterBpm, masterDeck),
+      modeSeg, layoutBtns, pairSel,
       h('span', { class: 'wf-spacer' }),
+      h('div', { class: 'tb-master', title: 'Master tempo' }, h('span', { class: 'row-label', text: 'MASTER BPM' }), masterBpm, masterDeck),
+      h('span', { class: 'wf-spacer' }),
+      h('span', { class: 'row-label', text: 'WAVEFORM' }), waveSeg,
       toggle('FX', 'Show / hide the FX panel', () => u.settings.showFxPanel, () => u.setSettings({ showFxPanel: !u.settings.showFxPanel })),
-      toggle('SAMPLER', 'Show / hide the sampler', () => u.settings.showSampler, () => u.setSettings({ showSampler: !u.settings.showSampler })),
+      samplerBtn,
       ctlButton(u, sc, { id: 'app.view.library', label: 'LIBRARY', title: 'Maximise the library browser', className: 'sm', lit: () => this.libMax }),
       h('button', { class: 'nx-icon-btn', text: '⚙', title: 'Settings & hardware', on: { click: () => this.openSettings() } }),
       ctlButton(u, sc, { id: 'app.fullscreen', label: '⛶', title: 'Full screen', className: 'sm icon', lit: () => !!document.fullscreenElement }));
     sc.add(u.loop.add((_n, _d, f) => {
       if (f % 6) return;
       const s = u.settings;
-      pairSel.style.display = s.layout === 'two-deck' ? '' : 'none';
+      const pro = s.uiMode === 'pro';
+      pairSel.style.display = pro && s.layout === 'two-deck' ? '' : 'none';
+      layoutBtns.style.display = pro ? '' : 'none';
+      samplerBtn.style.display = pro ? '' : 'none';
       if (document.activeElement !== pairSel) pairSel.value = s.twoDeckPair.join(',');
       const m = u.app.engine.getMasterClock();
       setText(masterBpm, m ? formatBpm(m.bpm) : '--.--');

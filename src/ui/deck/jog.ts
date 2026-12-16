@@ -36,7 +36,8 @@ export function jogWheel(u: Ui, scope: Scope, deck: DeckId): HTMLElement {
     const st = d?.getState();
     const angle = st ? ((st.position / SEC_PER_REV) % 1) * Math.PI * 2 : 0;
     const colour = u.deckColor(deck);
-    const s = `${angle.toFixed(3)}|${st?.jogTouched || touching}|${st?.jogMode}|${st?.playState}|${canvas.width}|${colour}|${st?.loop.active}`;
+    const prog = st && st.duration > 0 ? Math.min(1, Math.max(0, st.position / st.duration)) : 0;
+    const s = `${angle.toFixed(3)}|${prog.toFixed(3)}|${st?.jogTouched || touching}|${st?.jogMode}|${st?.playState}|${canvas.width}|${colour}|${st?.loop.active}`;
     if (s === sig) return;
     sig = s;
     const W = canvas.width;
@@ -47,8 +48,8 @@ export function jogWheel(u: Ui, scope: Scope, deck: DeckId): HTMLElement {
     ctx.clearRect(0, 0, W, H);
     // outer ring
     const ring = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r);
-    ring.addColorStop(0, '#1a1f27');
-    ring.addColorStop(1, '#0c0f13');
+    ring.addColorStop(0, '#16171b');
+    ring.addColorStop(1, '#0b0c0e');
     ctx.fillStyle = ring;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     // ring ticks
@@ -61,11 +62,20 @@ export function jogWheel(u: Ui, scope: Scope, deck: DeckId): HTMLElement {
       ctx.lineTo(cx + Math.cos(a) * r * 0.97, cy + Math.sin(a) * r * 0.97);
       ctx.stroke();
     }
+    // track progress arc (elapsed portion in the deck colour)
+    ctx.lineWidth = Math.max(2, r * 0.05);
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.93, 0, Math.PI * 2); ctx.stroke();
+    if (prog > 0) {
+      ctx.strokeStyle = colour;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.93, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); ctx.stroke();
+    }
     // top plate
     const touched = !!st?.jogTouched || touching;
     const plate = ctx.createRadialGradient(cx, cy - r * 0.2, r * 0.1, cx, cy, r * 0.78);
-    plate.addColorStop(0, touched ? '#3a4352' : '#2a313c');
-    plate.addColorStop(1, touched ? '#202733' : '#161b22');
+    plate.addColorStop(0, touched ? '#33363e' : '#24262b');
+    plate.addColorStop(1, touched ? '#1d1f24' : '#141518');
     ctx.fillStyle = plate;
     ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = touched ? colour : 'rgba(255,255,255,0.12)';

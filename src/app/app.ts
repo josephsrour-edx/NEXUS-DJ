@@ -81,7 +81,11 @@ export function createApp(): App {
     async start() {
       await library.init();
       const saved = await library.getSetting<UiSettings>('ui');
-      if (saved) ui = { ...DEFAULT_UI, ...saved };
+      if (saved) {
+        ui = { ...DEFAULT_UI, ...saved };
+        // Settings saved before the simple/pro redesign: start on the new two-deck simple view once.
+        if (!('uiMode' in saved)) ui = { ...ui, uiMode: 'simple', layout: 'two-deck', showFxPanel: false };
+      }
       const cp = await library.getSetting<string[][]>('pads.custom');
       if (Array.isArray(cp) && cp.length === 4) customPads = cp;
       await keyboard.load();

@@ -22,6 +22,7 @@ export function interfaceTab(u: Ui, _scope: Scope): HTMLElement {
   const sample = { tonic: 9, mode: 'minor' as const };
   return h('div', { class: 'st-tab-body' },
     section('Appearance',
+      row('Interface', select([{ v: 'simple', label: 'Simple (two decks, essential controls)' }, { v: 'pro', label: 'Professional (all layouts and controls)' }], s.uiMode, (v) => set({ uiMode: v as UiSettings['uiMode'] }))),
       row('Theme', select([{ v: 'dark', label: 'Dark' }, { v: 'darker', label: 'Darker (club)' }, { v: 'high-contrast', label: 'High contrast' }], s.theme, (v) => set({ theme: v as UiSettings['theme'] }))),
       row('Accent colour', colour(s.accent, (v) => set({ accent: v }), 'Accent colour')),
       row('Deck colours', ...deckColours),

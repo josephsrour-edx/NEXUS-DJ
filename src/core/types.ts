@@ -810,7 +810,11 @@ export interface KeyBinding { id: string; key: string; mods: ('shift' | 'ctrl' |
 // ───────────────────────────── App-level ─────────────────────────────
 export type LayoutMode = 'four-deck' | 'two-deck' | 'waveform' | 'compact-mixer' | 'performance';
 
+export type UiMode = 'simple' | 'pro';
+
 export interface UiSettings {
+  /** 'simple' = clean two-deck view with the essentials; 'pro' = every layout and control */
+  uiMode: UiMode;
   layout: LayoutMode;
   theme: 'dark' | 'darker' | 'high-contrast';
   accent: string;

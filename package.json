@@ -1,0 +1,27 @@
+{
+  "name": "nexus-dj",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/w3c-web-hid": "^1.0.7",
+    "@types/wicg-file-system-access": "^2023.10.7",
+    "fake-indexeddb": "^6.2.9",
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

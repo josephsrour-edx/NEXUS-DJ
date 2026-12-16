@@ -26,5 +26,8 @@
   "type": "module",
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }

@@ -4,7 +4,10 @@ Professional four-deck DJ software. **Stage A: browser application** (TypeScript
 Stage B (native macOS / Windows with CoreAudio / ASIO / WASAPI) is designed in `docs/native/` and starts after the HTML milestone.
 
 ## Run it
+Requires Node.js 20.19+ (or 22.12+) and Chrome or Edge.
 ```bash
+git clone https://github.com/josephsrour-edx/nexus-dj
+cd nexus-dj
 npm install
 npm run dev          # http://localhost:5173  (use Chrome or Edge for MIDI/HID + File System Access)
 npm run build && npm run preview

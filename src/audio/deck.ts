@@ -239,6 +239,7 @@ export class Deck implements IDeck, SyncDeckView {
     this.cues.reset([]);
     this.link.snap.fill(0);
     this.link.snap[S.SHADOW] = -1;
+    this.previewWaveform = null;
     this.host.sync.update();
   }
 
@@ -260,7 +261,10 @@ export class Deck implements IDeck, SyncDeckView {
   }
   setBeatGrid(g: BeatGrid): void { this.grid = g; this.ev.emit('grid'); this.ev.emit('state'); }
   getBeatGrid(): BeatGrid | null { return this.grid; }
-  getWaveform(): WaveformData | null { return this.analysis?.waveform ?? null; }
+  getWaveform(): WaveformData | null { return this.analysis?.waveform ?? this.previewWaveform; }
+  /** Fast-path waveform shown while full analysis is still running (cleared on load/unload). */
+  setWaveform(w: WaveformData | null): void { this.previewWaveform = w; this.ev.emit('state'); }
+  private previewWaveform: WaveformData | null = null;
   getCues(): CuePoint[] { return this.cues.list(); }
   emitCues(): void { this.ev.emit('cues'); this.ev.emit('state'); }
 

@@ -162,7 +162,16 @@ export class Library implements ILibrary {
   async importFiles(files: File[] | FileSystemFileHandle[], opts?: ImportOptions): Promise<TrackRecord[]> {
     const inputs: ImportInput[] = (files as (File | FileSystemFileHandle)[]).map((f) =>
       isFileHandle(f) ? { handle: f, path: f.name } : { file: f as File, path: (f as File).webkitRelativePath || (f as File).name });
-    return (await this.importDetailed(inputs, opts)).imported;
+    const r = await this.importDetailed(inputs, opts);
+    // Duplicates are not re-imported, but callers asked for these files: hand back the existing records.
+    const out = [...r.imported];
+    const seen = new Set(out.map((t) => t.id));
+    for (const t of [...r.relinked.map((x) => x.id), ...r.duplicates.map((d) => d.existingId)]) {
+      if (!t || seen.has(t)) continue;
+      const rec = await this.getTrack(t);
+      if (rec) { out.push(rec); seen.add(t); }
+    }
+    return out;
   }
 
   /** Recursively import a directory (stores the directory handle for permission re-prompts). */

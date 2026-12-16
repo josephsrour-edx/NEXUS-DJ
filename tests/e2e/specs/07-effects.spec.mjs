@@ -37,7 +37,7 @@ describe('Effects', () => {
   for (const type of TYPES) {
     it(`${type}: on changes the output, off returns to dry`, async (s) => {
       const thr = Math.max(1.5, noise * 3);
-      await s.eval(async (t) => { const fx = window.__nexus.engine.effects; fx.setSlot(0, 0, { type: t, on: true }); fx.setUnit(0, { enabled: true, dryWet: 1 }); await window.__qa.sleep(600); }, type);
+      await s.eval(async (t) => { const fx = window.__nexus.engine.effects; fx.setSlot(0, 0, { type: t, on: true }); /* roll at 1 beat on a 2-beat fixture pattern only shifts the snare; use 1/2 beat so the band metric sees it */ fx.setUnit(0, { enabled: true, dryWet: 1, beats: t === 'roll' ? 0.5 : 1 }); await window.__qa.sleep(600); }, type);
       const wet = await features(s);
       await s.eval(async () => { window.__nexus.engine.effects.setUnit(0, { enabled: false }); await window.__qa.sleep(4000); }); // tail spill-over
       const back = await features(s);

@@ -138,7 +138,7 @@ export class AudioEngine implements IAudioEngine {
     this.mixer.reconnectSources(); // channels fed by the sampler
     this.effects.attach(ctx, {
       insertPoint: (k) => this.mixer.insertPoint(k),
-      bpmFor: (src) => (src === 'master' ? this.getMasterClock()?.bpm ?? null : this.decks[src]?.effectiveBpm() ?? null),
+      bpmFor: (src) => (src === 'master' ? this.fxMasterBpm() : this.decks[src]?.effectiveBpm() ?? null),
     });
     try {
       await this.router.setDevice(ctx, s.routing.deviceId);
@@ -403,6 +403,15 @@ export class AudioEngine implements IAudioEngine {
       channels.push(a);
     }
     return { sampleRate: buf.sampleRate, channels, length: buf.length, duration: buf.duration };
+  }
+
+  /** FX tempo: the sync master if there is one, else the first playing deck with a tempo, else any loaded deck. */
+  private fxMasterBpm(): number | null {
+    const m = this.getMasterClock()?.bpm;
+    if (m && m > 0) return m;
+    const playing = this.decks.find((d) => d.getState().playState === 'playing' && (d.effectiveBpm() ?? 0) > 0);
+    const any = playing ?? this.decks.find((d) => (d.effectiveBpm() ?? 0) > 0);
+    return any?.effectiveBpm() ?? null;
   }
 
   getMasterClock(): { bpm: number; deck: DeckId | null; beatPhase: number } | null {

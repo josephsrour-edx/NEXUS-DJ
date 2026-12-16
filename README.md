@@ -1,0 +1,30 @@
+# NEXUS DJ
+
+Professional four-deck DJ software. **Stage A: browser application** (TypeScript, Web Audio + AudioWorklet, Web MIDI, WebHID, IndexedDB). Fully offline, no accounts, no cloud.
+Stage B (native macOS / Windows with CoreAudio / ASIO / WASAPI) is designed in `docs/native/` and starts after the HTML milestone.
+
+## Run it
+```bash
+npm install
+npm run dev          # http://localhost:5173  (use Chrome or Edge for MIDI/HID + File System Access)
+npm run build && npm run preview
+```
+Click the start overlay (browsers need a gesture to start audio). Drag music files or folders onto the browser, double-click a track or press F1–F4 to load decks 1–4.
+Controllers: Settings → Controllers. Pick a profile or press **Learn**, move a control, choose the function, save.
+
+## Test it
+```bash
+npx vitest run                 # unit tests (476)
+node tests/fixtures/generate.mjs   # audio fixtures with ground truth (needed once for e2e)
+node tests/e2e/run.mjs         # end-to-end in headless Chrome (193 tests)
+NEXUS_SOAK=1 node tests/e2e/soak.mjs   # long-session soak
+```
+
+## Docs
+- `docs/ARCHITECTURE.md` — module map, contracts, threading, control-id catalog (single source of truth)
+- `docs/CHECKLIST.md` — central development checklist
+- `docs/COMPATIBILITY.md` — what is implemented / tested in simulation / tested on hardware
+- `docs/LIMITATIONS.md` — browser limits and the native plan for each
+- `docs/KNOWN_BUGS.md` — open issues
+- `docs/hardware/` — controller protocol research (Casio XW-DJ1, Pioneer DDJ, NI, Denon, …)
+- `docs/TEST_PLAN.md`, `docs/native/STAGE_B_PLAN.md`

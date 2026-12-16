@@ -55,7 +55,10 @@ describe('Cue and hot cue accuracy (output audio)', () => {
 
   it('CUE button (CDJ): press returns to cue point, hold previews from it — audio starts at the cue point', async (s) => {
     expect(cal, 'calibration').toBeDefined();
-    const r = await onsetPhase(s, async (d, q) => { d.seek(20); q.dispatch('deck.1.cue', 1); await q.sleep(30); q.dispatch('deck.1.cue', 0); await q.sleep(100); q.dispatch('deck.1.cue', 1); }, { release: '(d, q) => q.dispatch("deck.1.cue", 0)' });
+    // CDJ semantics: CUE while paused away from the cue point SETS a new cue, so first play from 20 s and press CUE
+    // while playing (returns to the cue point and stops). Done before the capture so only the preview is measured.
+    await s.eval(async () => { const q = window.__qa; const d = window.__nexus.engine.decks[0]; d.seek(20); d.play(); await q.sleep(150); q.dispatch('deck.1.cue', 1); await q.sleep(30); q.dispatch('deck.1.cue', 0); await q.sleep(150); });
+    const r = await onsetPhase(s, async (d, q) => { q.dispatch('deck.1.cue', 1); }, { release: '(d, q) => q.dispatch("deck.1.cue", 0)' });
     expect(r.error).toBe(undefined);
     const err = phaseErrorSamples(cal.phase, r.phase, 12.3456 - 10.0, r.sr);
     s.note(`cue preview start error ${err.toFixed(2)} samples`);

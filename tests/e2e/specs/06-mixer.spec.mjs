@@ -18,9 +18,11 @@ describe('Channel fader, trim, master', () => {
     expect(r.master, 'master meter with fader at 0').toBeLessThan(1e-3);
   });
 
-  it('channel meter goes silent at fader 0 (post-fader metering — see TEST_PLAN note on meter tap point)', async (s) => {
+  // Channel meters are PRE-fader (as on DJM / DDJ-1000 hardware, so trim can be set while the fader is down — docs/audio/MIXER.md).
+  it('fader 0 silences the master; channel meter (pre-fader) still shows the signal', async (s) => {
     const r = await s.eval(async () => { const q = window.__qa; q.dispatch('mixer.1.fader', 0); await q.sleep(300); return q.meterAvg(500); });
-    expect(r.channels[0], 'channel 1 meter at fader 0').toBeLessThan(1e-3);
+    expect(r.master, 'master meter at fader 0').toBeLessThan(1e-3);
+    expect(r.channels[0], 'channel 1 pre-fader meter at fader 0').toBeGreaterThan(1e-2);
   });
 
   it('fader law: 0.5 is quieter than 1.0 and louder than 0', async (s) => {

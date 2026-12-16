@@ -3,7 +3,12 @@
 Professional four-deck DJ software. **Stage A: browser application** (TypeScript, Web Audio + AudioWorklet, Web MIDI, WebHID, IndexedDB). Fully offline, no accounts, no cloud.
 Stage B (native macOS / Windows with CoreAudio / ASIO / WASAPI) is designed in `docs/native/` and starts after the HTML milestone.
 
-## Run it
+## Open it in one click
+- **Windows:** double-click `NEXUS-DJ.bat`. The first time, it installs what it needs (about a minute). After that, it updates from GitHub (if you cloned with git), starts the app and opens it in its own Chrome/Edge window. For a desktop icon, right-click `NEXUS-DJ.bat` → *Show more options* → *Send to* → *Desktop (create shortcut)*. To quit, close the app window and the minimised "NEXUS DJ server" window.
+- **macOS:** double-click `NEXUS-DJ.command` (the first time, right-click → Open to allow it).
+- Needs Node.js LTS from https://nodejs.org (the launcher tells you if it's missing).
+
+## Run it manually
 Requires Node.js 20.19+ (or 22.12+) and Chrome or Edge.
 ```bash
 git clone https://github.com/josephsrour-edx/nexus-dj

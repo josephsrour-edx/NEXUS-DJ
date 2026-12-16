@@ -29,7 +29,7 @@ if exist ".git" (
 rem ---- Install dependencies only when needed ----
 set "NEED_INSTALL="
 if not exist "node_modules" set "NEED_INSTALL=1"
-for /f "skip=1 delims=" %%H in ('certutil -hashfile package-lock.json SHA256 ^| findstr /v ":"') do if not defined LOCKHASH set "LOCKHASH=%%H"
+for /f "delims=" %%H in ('certutil -hashfile package-lock.json SHA256 ^| findstr /v ":"') do if not defined LOCKHASH set "LOCKHASH=%%H"
 set "OLDHASH="
 if exist "node_modules\.nexus-lock-hash" set /p OLDHASH=<"node_modules\.nexus-lock-hash"
 if not "%LOCKHASH%"=="%OLDHASH%" set "NEED_INSTALL=1"

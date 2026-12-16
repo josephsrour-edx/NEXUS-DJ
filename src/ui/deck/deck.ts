@@ -26,7 +26,7 @@ export function deckPanel(u: Ui, scope: Scope, deck: DeckId, variant: DeckVarian
     ctlButton(u, scope, { id: id(name), label, title, className: cls, lit });
   /** relative control as a pair of step buttons */
   const step = (name: string, delta: number, label: string, title: string) =>
-    ctlButton(u, scope, { id: id(name), label, title, className: 'sm', lit: () => false, press: (down, e) => { if (down) u.dispatch(id(name), delta, { fine: e.shiftKey }); } });
+    ctlButton(u, scope, { id: id(name), label, title, className: 'sm adv', lit: () => false, press: (down, e) => { if (down) u.dispatch(id(name), delta, { fine: e.shiftKey }); } });
 
   // ───── header ─────
   const art = h('img', { class: 'deck-art', attrs: { alt: '', draggable: 'false' } });
@@ -73,13 +73,13 @@ export function deckPanel(u: Ui, scope: Scope, deck: DeckId, variant: DeckVarian
   const perfRow = h('div', { class: 'deck-buttons' },
     btn('sync', 'SYNC', 'Beat sync', 'sync', lit((s) => s.sync)),
     btn('master', 'MASTER', 'Make this deck the tempo master', 'master', lit((s) => s.isMaster)),
-    btn('quantize', 'Q', 'Quantize', '', lit((s) => s.quantize)),
+    btn('quantize', 'Q', 'Quantize', 'adv', lit((s) => s.quantize)),
     btn('keylock', 'KEY LOCK', 'Key lock (master tempo)', '', lit((s) => s.keyLock)),
-    btn('slip', 'SLIP', 'Slip mode', '', lit((s) => s.slip)),
-    btn('reverse', 'REV', 'Reverse', '', lit((s) => s.reverse)),
-    btn('vinyl', 'VINYL', 'Jog mode: vinyl (lit) / CDJ', '', lit((s) => s.jogMode === 'vinyl')),
+    btn('slip', 'SLIP', 'Slip mode', 'adv', lit((s) => s.slip)),
+    btn('reverse', 'REV', 'Reverse', 'adv', lit((s) => s.reverse)),
+    btn('vinyl', 'VINYL', 'Jog mode: vinyl (lit) / CDJ', 'adv', lit((s) => s.jogMode === 'vinyl')),
   );
-  const keyRow = h('div', { class: 'deck-buttons keyshift' },
+  const keyRow = h('div', { class: 'deck-buttons keyshift adv' },
     h('span', { class: 'row-label', text: 'KEY' }),
     btn('keyshift_down', '♭', 'Key shift down', 'sm', () => false),
     keyShiftEl,
@@ -99,14 +99,14 @@ export function deckPanel(u: Ui, scope: Scope, deck: DeckId, variant: DeckVarian
     h('span', { class: 'row-label', text: 'LOOP' }),
     btn('loop_in', 'IN', 'Loop in', 'sm', lit((s) => s.loop.inSec != null && !s.loop.active)),
     btn('loop_out', 'OUT', 'Loop out', 'sm', lit((s) => s.loop.active)),
-    btn('reloop', 'RELOOP', 'Reloop / exit', 'sm', lit((s) => s.loop.active)),
-    btn('loop_exit', 'EXIT', 'Exit loop', 'sm', () => false),
+    btn('reloop', 'RELOOP', 'Reloop / exit', 'sm adv', lit((s) => s.loop.active)),
+    btn('loop_exit', 'EXIT', 'Exit loop', 'sm adv', () => false),
     btn('loop_halve', '½', 'Halve loop', 'sm', () => false),
     btn('autoloop', loopSize, 'Auto loop (current size)', 'sm auto', lit((s) => s.loop.active && !s.loop.roll)),
     btn('loop_double', '×2', 'Double loop', 'sm', () => false),
     step('loop_size', -1, '−', 'Smaller auto-loop size'),
     step('loop_size', 1, '+', 'Larger auto-loop size'));
-  const jumpRow = h('div', { class: 'deck-buttons jump' },
+  const jumpRow = h('div', { class: 'deck-buttons jump adv' },
     h('span', { class: 'row-label', text: 'JUMP' }),
     btn('beatjump_back', '◀◀', 'Beat jump back', 'sm', () => false),
     jumpSize,
@@ -118,14 +118,14 @@ export function deckPanel(u: Ui, scope: Scope, deck: DeckId, variant: DeckVarian
     btn('loop_move_fwd', 'L▶', 'Move loop forward', 'sm', () => false));
 
   // ───── tempo column ─────
-  const rangeBtn = btn('tempo_range', h('span'), 'Tempo range (cycle)', 'sm range', () => false);
+  const rangeBtn = btn('tempo_range', h('span'), 'Tempo range (cycle)', 'sm range adv', () => false);
   const tempoCol = h('div', { class: 'deck-tempo' },
     rangeBtn,
     fader(u, scope, {
       id: id('pitch'), bipolar: true, inverted: true, className: 'pitch', title: 'Tempo (pitch) fader — top = slower, double-click to reset',
       read: () => { const s = st(); return s ? (s.pitchFader + 1) / 2 : null; },
     }),
-    h('div', { class: 'bend' },
+    h('div', { class: 'bend adv' },
       btn('pitch_bend_down', '−', 'Pitch bend down (hold)', 'sm', () => false),
       btn('pitch_bend_up', '+', 'Pitch bend up (hold)', 'sm', () => false)));
 

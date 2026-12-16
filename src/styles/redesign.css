@@ -1,0 +1,176 @@
+/*
+ * Visual layer (loaded last): a restrained, neutral-grey pro-DJ look.
+ * Colour is reserved for state (deck colours, cue/play, sync, warnings).
+ *
+ *  - Pro    (.ui-pro):    every layout, FX, sampler, advanced deck/mixer controls.
+ *  - Simple (.ui-simple): two decks, essentials only. Elements marked `.adv` are
+ *    hidden with CSS; they stay in the DOM so MIDI / keyboard mappings keep working.
+ */
+
+/* ───────── tokens ───────── */
+.nx-root {
+  --bg0: #0a0a0a;
+  --bg1: #141414;
+  --bg2: #1a1a1a;
+  --bg3: #222222;
+  --bg4: #2c2c2c;
+  --line: #1f1f1f;
+  --line2: #2e2e2e;
+  --text: #e6e6e6;
+  --text2: #b0b0b0;
+  --muted: #7c7c7c;
+  --radius: 3px;
+  --fs: 11.5px;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.nx-root.theme-darker { --bg0: #050505; --bg1: #0d0d0d; --bg2: #121212; --bg3: #1a1a1a; --bg4: #242424; --line: #181818; --line2: #262626; }
+
+/* ───────── buttons: flat grey, state shown by text + outline colour ───────── */
+.nx-cbtn {
+  height: 22px; background: var(--bg3); border: 1px solid #2a2a2a; color: #a8a8a8;
+  box-shadow: none; font-weight: 600; font-size: 10px; letter-spacing: 0.04em; border-radius: var(--radius);
+}
+.nx-cbtn:hover { background: #2a2a2a; color: var(--text); }
+.nx-cbtn.pressed { background: #303030; transform: none; }
+.nx-cbtn.lit { color: var(--bc); border-color: color-mix(in srgb, var(--bc) 70%, #2a2a2a); background: color-mix(in srgb, var(--bc) 12%, var(--bg3)); box-shadow: none; }
+@keyframes nx-blink { 0% { color: var(--bc); border-color: var(--bc); } 50% { color: #a8a8a8; border-color: #2a2a2a; } }
+.nx-btn { background: var(--bg3); border-color: var(--line2); border-radius: var(--radius); }
+.nx-btn.primary { color: #fff; }
+.nx-select { background: var(--bg2); border-color: var(--line2); border-radius: var(--radius); }
+.seg { border-color: var(--line2); border-radius: var(--radius); }
+.seg-btn { background: var(--bg2); color: var(--muted); }
+.seg-btn.on { background: var(--bg4); color: #fff; }
+
+/* knobs: flat grey caps, white pointer, accent arc */
+.nx-knob .k-body { fill: #262626; stroke: #343434; }
+.nx-knob .k-track { stroke: #2a2a2a; stroke-width: 2.6; }
+.nx-knob .k-val { stroke-width: 2.6; }
+.nx-knob .k-label { color: #7c7c7c; font-weight: 600; }
+
+/* faders: thin dark groove, grey cap */
+.nx-fader .f-groove { background: #050505; box-shadow: inset 0 0 0 1px #3a3a3a; width: 4px; }
+.nx-fader .f-fill { opacity: 0.35; }
+.nx-fader .f-cap { background: linear-gradient(#d9d9d9, #9a9a9a); border-radius: 2px; }
+
+/* ───────── app grid / top bar ───────── */
+.nx-app { grid-template-rows: 34px min(var(--waves-h), 55vh) 4px minmax(90px, 1fr) auto 4px min(var(--browser-h), 60vh) 22px; }
+.nx-app.lib-max { grid-template-rows: 34px 0 0 0 0 0 minmax(0, 1fr) 22px; }
+.topbar { background: #101010; border-bottom: 1px solid #1c1c1c; gap: 8px; padding: 0 10px; }
+.brand { font-size: 12px; letter-spacing: 0.24em; font-weight: 700; margin-right: 4px; }
+.brand b { color: var(--text2); }
+.brand-mark { width: 10px; height: 10px; box-shadow: none; }
+.tb-select { height: 22px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; padding: 0 6px; background: var(--bg2); color: var(--text); }
+.tb-master { border: 0; padding: 0; gap: 8px; }
+.tb-bpm { font-size: 15px; font-family: inherit; }
+.topbar .nx-cbtn.sm { height: 22px; padding: 0 9px; }
+.topbar .nx-icon-btn { color: var(--muted); }
+/* keep the empty tools row in the grid (display:none would shift every later row) */
+.ws-tools.empty { display: block; height: 0; padding: 0; overflow: hidden; }
+
+/* ───────── waveforms ───────── */
+.ws-waves { background: #000; border-bottom: 0; }
+.wf-stack { gap: 1px; background: #1a1a1a; }
+.wf-lane { background: #000; }
+.wf-lane::before { width: 2px; }
+.wf-hud { padding: 3px 8px; font-size: 10.5px; }
+.wf-badge { border-radius: 2px; padding: 0 5px; }
+.wf-title, .wf-info { background: transparent; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+.wf-hud .nx-icon-btn { background: #000c; }
+.nx-split { background: var(--bg0); }
+
+/* ───────── panels ───────── */
+.ws-main { padding: 4px; background: var(--bg0); }
+.main-grid, .deck-col { gap: 4px; }
+.deck {
+  background: var(--bg1); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px 8px; gap: 6px;
+  border-top: 1px solid var(--line); box-shadow: none;
+}
+.deck.end-flash { border-color: var(--err); box-shadow: inset 0 0 0 1px var(--err); }
+.deck-num { width: 20px; height: 20px; border-radius: 2px; font-size: 12px; }
+.deck-art { width: 32px; height: 32px; border-radius: 2px; background: #1e1e1e; }
+.deck-title { font-size: 13px; font-weight: 600; }
+.deck-artist { color: var(--muted); }
+.deck-key { color: var(--text); font-family: inherit; }
+.deck-bpm, .deck-t-el { font-family: inherit; font-weight: 700; }
+.tag { border-radius: 2px; border-color: #2a2a2a; color: #555; }
+.tag.master.on { background: transparent; color: var(--warn); border-color: var(--warn); }
+.tag.sync.on { background: transparent; color: var(--accent); border-color: var(--accent); }
+.ov { background: #000; border: 0; border-radius: 2px; }
+
+/* transport: grey round buttons, coloured glyph + ring when active */
+.nx-cbtn.cue, .nx-cbtn.play { background: #1c1c1c; border: 1px solid #333; }
+.nx-cbtn.cue { --bc: #ff9a1f; color: #ff9a1f; }
+.nx-cbtn.play { --bc: #38d36b; color: #38d36b; }
+.nx-cbtn.cue.lit, .nx-cbtn.play.lit { background: #1c1c1c; color: var(--bc); border: 2px solid var(--bc); }
+
+.mixer { background: var(--bg1); border-color: var(--line); border-radius: 4px; padding: 6px; gap: 4px; }
+.ch-strip, .master-sec, .xf-sec { background: var(--bg2); border-color: #202020; border-radius: 3px; }
+.ch-num { border-radius: 2px; background: #262626; color: var(--deck); }
+.sec-title { color: var(--muted); border-bottom-color: #242424; font-weight: 700; }
+.eq-row .nx-cbtn.kill { color: #7c7c7c; }
+.ch-strip .nx-cbtn.pfl { --bc: var(--warn); }
+.xf-side { color: var(--muted); }
+.nx-cbtn.rec { --bc: var(--err); }
+
+/* pads: dark, colour as a side bar + label tint (filled = brighter) */
+.pad-modes { gap: 2px; }
+.pad-modes .nx-cbtn { height: 18px; font-size: 8.5px; background: transparent; border-color: transparent; color: var(--muted); }
+.pad-modes .nx-cbtn.lit { background: var(--bg3); border-color: #333; color: #fff; }
+.nx-cbtn.pad { background: #1c1c1c; border: 1px solid #262626; border-left: 3px solid #262626; border-radius: 2px; color: #555; }
+.nx-cbtn.pad.tinted { background: #1c1c1c; border-color: #262626; border-left-color: color-mix(in srgb, var(--pc) 60%, #262626); color: #9a9a9a; }
+.nx-cbtn.pad.filled { background: color-mix(in srgb, var(--pc) 22%, #1c1c1c); border-color: color-mix(in srgb, var(--pc) 35%, #262626); border-left-color: var(--pc); color: #f0f0f0; box-shadow: none; text-shadow: none; }
+.nx-cbtn.pad.empty { color: #4a4a4a; }
+
+/* tools / library / status */
+.ws-tools { gap: 4px; padding: 0 4px 4px; }
+.browser { background: var(--bg1); border-top-color: #1c1c1c; }
+.br-tree { background: #101010; }
+.lt-item.sel { background: #232323; border-left-color: var(--accent); }
+.statusbar { background: #0c0c0c; border-top-color: #1c1c1c; }
+
+/* settings */
+.st-nav { background: #101010; }
+.st-tab.on { background: #232323; }
+.st-sec h3 { color: var(--text); font-size: 11px; letter-spacing: 0.1em; }
+.st-row { border-bottom-color: #1c1c1c; }
+.st-hint { margin: 0 0 8px; color: var(--muted); line-height: 1.5; }
+
+/* ═════════════════ SIMPLE MODE ═════════════════ */
+.ui-simple .adv { display: none !important; }
+
+/* deck body: [buttons + transport] [jog with BPM display] [tempo fader] */
+.ui-simple .deck.v-full .deck-body {
+  display: grid; gap: 8px 12px;
+  grid-template-columns: minmax(0, 1fr) auto 34px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "ctl jog tempo" "tr jog tempo";
+}
+.ui-simple .deck.v-full .deck-jogcol { display: contents; }
+.ui-simple .deck.v-full .deck-jogcol .jog { grid-area: jog; height: 100%; width: auto; aspect-ratio: 1; min-height: 120px; max-height: 260px; justify-self: center; }
+.ui-simple .deck.v-full .deck-jogcol .deck-transport { grid-area: tr; flex-direction: row; justify-content: flex-start; width: auto; height: auto; gap: 10px; }
+.ui-simple .deck.v-full .deck-jogcol .deck-transport .nx-cbtn.big { width: 50px; height: 50px; max-height: none; font-size: 11px; }
+.ui-simple .deck.v-full .deck-controls { grid-area: ctl; justify-content: flex-start; gap: 6px; }
+.ui-simple .deck.v-full .deck-buttons { gap: 4px; flex-wrap: wrap; }
+.ui-simple .deck.v-full .deck-buttons .nx-cbtn { height: 26px; flex: 0 1 auto; min-width: 34px; padding: 0 8px; }
+.ui-simple .deck.v-full .deck-buttons .row-label { width: auto; margin-right: 4px; }
+.ui-simple .deck.v-full .deck-buttons .mini-readout { height: 26px; }
+.ui-simple .deck.v-full .deck-tempo { grid-area: tempo; width: 34px; }
+.ui-simple .deck-tempo .nx-fader.pitch .f-track { width: 28px; }
+
+/* one slim row of 8 hot cues (A–H) */
+.ui-simple .deck.v-full .pads { grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: 1fr; height: 30px; gap: 3px; }
+.ui-simple .pad-section { gap: 4px; }
+.ui-simple .pad-modes { justify-content: flex-start; }
+.ui-simple .pad-modes .nx-cbtn { flex: 0 0 auto; padding: 0 10px; }
+.ui-simple .pad-sub { display: none; }
+
+/* mixer: two channels + master */
+.ui-simple .m-two-deck { grid-template-columns: minmax(0, 1fr) clamp(210px, 15vw, 250px) minmax(0, 1fr); }
+.ui-simple .mixer-main { grid-template-columns: minmax(0, 1fr) 82px; }
+.ui-simple .ch-strip { gap: 3px; padding: 5px 3px; }
+.ui-simple .ch-strip .nx-knob { --ks: 30px; }
+.ui-simple .master-sec .knob-row { gap: 6px; }
+.ui-simple .rec-panel > .rec-row ~ * { display: none; }
+.ui-simple .rec-row { justify-content: center; gap: 4px; }
+.ui-simple .rec-time { display: none; }
+.ui-simple .xf-sec { height: 38px; padding: 2px 10px; }

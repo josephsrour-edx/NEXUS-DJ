@@ -29,7 +29,7 @@ Known gaps in `src/ui`. Each is either worked around or waiting on an interface 
 `tests/ui-harness/` (dev only, stub AppContext, synthetic waveforms):
 
 1. Start the server: `npx vite --port 5180`.
-2. Open `/tests/ui-harness/index.html?layout=four-deck&play=1`.
+2. Open `/tests/ui-harness/index.html?mode=pro&layout=four-deck&play=1`.
 3. Take screenshots: `node tests/ui-harness/shoot.mjs docs/ui/screenshots`.
 4. Run the smoke test: `node tests/ui-harness/interact.mjs`.
 

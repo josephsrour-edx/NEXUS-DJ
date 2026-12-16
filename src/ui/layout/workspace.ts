@@ -27,7 +27,7 @@ export const PAIRS: [DeckId, DeckId][] = [[0, 1], [2, 3], [0, 2], [1, 3], [2, 1]
 /** Default panel sizes relative to the viewport (used until the user drags a splitter). */
 export function defaultSizes(layout: LayoutMode, vh: number): { waves: number; browser: number } {
   const f: Record<LayoutMode, [number, number]> = {
-    'four-deck': [0.2, 0.27], 'two-deck': [0.17, 0.3], waveform: [0.4, 0.2], 'compact-mixer': [0.2, 0.25], performance: [0.17, 0.2],
+    'four-deck': [0.2, 0.27], 'two-deck': [0.2, 0.3], waveform: [0.4, 0.2], 'compact-mixer': [0.2, 0.25], performance: [0.17, 0.2],
   };
   const [w, b] = f[layout];
   // short screens: give the decks/mixer a larger share
@@ -77,14 +77,16 @@ export class Workspace {
   /** Rebuild layout-dependent parts when structure-relevant settings change. */
   rebuild(force = false): void {
     const s = this.u.settings;
-    const sig = `${s.layout}|${s.twoDeckPair.join()}|${s.showFxPanel}|${s.showSampler}|${this.libMax}`;
+    const simple = s.uiMode !== 'pro';
+    const sig = `${s.uiMode}|${s.layout}|${s.twoDeckPair.join()}|${s.showFxPanel}|${s.showSampler}|${this.libMax}`;
     if (sig === this.builtSig && !force) return;
     this.builtSig = sig;
     this.layoutScope.dispose();
     this.layoutScope = new Scope();
     const sc = this.layoutScope;
     const u = this.u;
-    const layout = s.layout;
+    // Simple mode always shows the two-deck view; Pro mode offers every layout.
+    const layout: LayoutMode = simple ? 'two-deck' : s.layout;
     const vh = window.innerHeight;
     const def = defaultSizes(layout, vh);
     const wavesH = s.panelSizes[`${layout}.waves`] ?? def.waves;
@@ -92,10 +94,12 @@ export class Workspace {
     const app = this.el;
     for (const l of LAYOUTS) setClass(app, `layout-${l.mode}`, l.mode === layout);
     setClass(app, 'lib-max', this.libMax);
+    setClass(app, 'ui-simple', simple);
+    setClass(app, 'ui-pro', !simple);
     app.style.setProperty('--waves-h', `${wavesH}px`);
     app.style.setProperty('--browser-h', `${browserH}px`);
 
-    const pair = s.twoDeckPair;
+    const pair: [DeckId, DeckId] = simple ? [0, 1] : s.twoDeckPair;
     const laneDecks: DeckId[] = layout === 'two-deck' ? [...pair] : [0, 1, 2, 3];
     this.stack.setDecks(laneDecks);
 
@@ -135,7 +139,7 @@ export class Workspace {
     this.toolsHost.replaceChildren();
     const tools: HTMLElement[] = [];
     if (s.showFxPanel) tools.push(fxPanel(u, sc));
-    if (s.showSampler) tools.push(samplerPanel(u, sc));
+    if (s.showSampler && !simple) tools.push(samplerPanel(u, sc));
     this.toolsHost.append(...tools);
     setClass(this.toolsHost, 'empty', !tools.length);
     setClass(this.toolsHost, 'both', tools.length === 2);
@@ -144,6 +148,7 @@ export class Workspace {
   toggleLibrary(on = !this.libMax): void { this.libMax = on; this.rebuild(); }
 
   nextLayout(): void {
+    if (this.u.settings.uiMode !== 'pro') { this.u.setSettings({ uiMode: 'pro' }); return; }
     const i = LAYOUTS.findIndex((l) => l.mode === this.u.settings.layout);
     this.u.setSettings({ layout: LAYOUTS[(i + 1) % LAYOUTS.length].mode });
   }
@@ -151,15 +156,13 @@ export class Workspace {
   private topBar(): HTMLElement {
     const u = this.u;
     const sc = this.scope;
-    const layoutBtns = h('div', { class: 'seg', role: 'group', aria: { label: 'Layout' } },
-      ...LAYOUTS.map((l) => {
-        const b = h('button', { class: 'seg-btn', text: l.label, title: l.title, on: { click: () => u.setSettings({ layout: l.mode }) } });
-        sc.add(u.loop.add(() => setClass(b, 'on', u.settings.layout === l.mode)));
-        return b;
-      }));
-    const pairSel = h('select', { class: 'nx-select xs', title: 'Decks shown in 2-deck layout' },
-      ...PAIRS.map((p) => h('option', { attrs: { value: p.join(',') }, text: `${p[0] + 1} + ${p[1] + 1}` })));
-    pairSel.addEventListener('change', () => { const [a, b] = pairSel.value.split(',').map(Number) as [DeckId, DeckId]; u.setSettings({ twoDeckPair: [a, b] }); });
+    // Rekordbox-style compact selectors; everything else lives in Settings.
+    const modeSel = h('select', { class: 'nx-select tb-select mode-sel', title: 'Interface: Simple (two decks, essentials) or Pro (every layout and control)' },
+      h('option', { attrs: { value: 'simple' }, text: 'SIMPLE' }), h('option', { attrs: { value: 'pro' }, text: 'PRO' }));
+    modeSel.addEventListener('change', () => u.setSettings({ uiMode: modeSel.value as UiSettings['uiMode'] }));
+    const layoutSel = h('select', { class: 'nx-select tb-select layout-sel', title: 'Layout' },
+      ...LAYOUTS.map((l) => h('option', { attrs: { value: l.mode }, text: l.label, title: l.title })));
+    layoutSel.addEventListener('change', () => u.setSettings({ layout: layoutSel.value as LayoutMode }));
     const masterBpm = h('span', { class: 'tb-bpm' });
     const masterDeck = h('span', { class: 'tb-bpm-deck' });
     const toggle = (label: string, title: string, get: () => boolean, set: () => void) => {
@@ -169,19 +172,21 @@ export class Workspace {
     };
     const el = h('header', { class: 'topbar' },
       h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }), h('span', { text: 'NEXUS' }), h('b', { text: 'DJ' })),
-      layoutBtns, pairSel,
+      modeSel, layoutSel,
+      h('span', { class: 'wf-spacer' }),
       h('div', { class: 'tb-master', title: 'Master tempo' }, h('span', { class: 'row-label', text: 'MASTER' }), masterBpm, masterDeck),
       h('span', { class: 'wf-spacer' }),
       toggle('FX', 'Show / hide the FX panel', () => u.settings.showFxPanel, () => u.setSettings({ showFxPanel: !u.settings.showFxPanel })),
-      toggle('SAMPLER', 'Show / hide the sampler', () => u.settings.showSampler, () => u.setSettings({ showSampler: !u.settings.showSampler })),
       ctlButton(u, sc, { id: 'app.view.library', label: 'LIBRARY', title: 'Maximise the library browser', className: 'sm', lit: () => this.libMax }),
       h('button', { class: 'nx-icon-btn', text: '⚙', title: 'Settings & hardware', on: { click: () => this.openSettings() } }),
       ctlButton(u, sc, { id: 'app.fullscreen', label: '⛶', title: 'Full screen', className: 'sm icon', lit: () => !!document.fullscreenElement }));
     sc.add(u.loop.add((_n, _d, f) => {
       if (f % 6) return;
       const s = u.settings;
-      pairSel.style.display = s.layout === 'two-deck' ? '' : 'none';
-      if (document.activeElement !== pairSel) pairSel.value = s.twoDeckPair.join(',');
+      const pro = s.uiMode === 'pro';
+      layoutSel.style.display = pro ? '' : 'none';
+      if (document.activeElement !== modeSel) modeSel.value = s.uiMode;
+      if (document.activeElement !== layoutSel) layoutSel.value = s.layout;
       const m = u.app.engine.getMasterClock();
       setText(masterBpm, m ? formatBpm(m.bpm) : '--.--');
       setText(masterDeck, m?.deck != null ? `DECK ${m.deck + 1}` : '');

@@ -5,7 +5,8 @@ import { FrameLoop, Scope } from './dom';
 import { Overlays } from './overlay';
 
 export const DEFAULT_UI: UiSettings = {
-  layout: 'four-deck',
+  uiMode: 'simple',
+  layout: 'two-deck',
   theme: 'dark',
   accent: '#2fa8ff',
   deckColors: ['#2fa8ff', '#ff8a1f', '#3ddc84', '#d36bff'],
@@ -14,7 +15,7 @@ export const DEFAULT_UI: UiSettings = {
   keyNotation: 'camelot',
   panelSizes: {},
   twoDeckPair: [0, 1],
-  showFxPanel: true,
+  showFxPanel: false,
   showSampler: false,
   padMode: ['hotcue', 'hotcue', 'hotcue', 'hotcue'],
 };
@@ -76,6 +77,7 @@ export class Ui {
     if (!Array.isArray(m.deckColors) || m.deckColors.length !== 4) m.deckColors = DEFAULT_UI.deckColors;
     if (!Array.isArray(m.padMode) || m.padMode.length !== 4) m.padMode = DEFAULT_UI.padMode;
     if (!m.panelSizes) m.panelSizes = {};
+    if (m.uiMode !== 'pro') m.uiMode = 'simple';
     return m;
   }
 

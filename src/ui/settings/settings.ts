@@ -9,7 +9,7 @@ import { interfaceTab, libraryTab, capabilitiesTab } from './misc-tabs';
 export type SettingsTab = 'audio' | 'controllers' | 'keyboard' | 'interface' | 'library' | 'capabilities';
 const TABS: { id: SettingsTab; label: string; build: (u: Ui, s: Scope) => HTMLElement }[] = [
   { id: 'audio', label: 'Audio', build: audioTab },
-  { id: 'controllers', label: 'Controllers', build: controllersTab },
+  { id: 'controllers', label: 'MIDI & Controllers', build: controllersTab },
   { id: 'keyboard', label: 'Keyboard', build: keyboardTab },
   { id: 'interface', label: 'Interface', build: interfaceTab },
   { id: 'library', label: 'Library', build: libraryTab },

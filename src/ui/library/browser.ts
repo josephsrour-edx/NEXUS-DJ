@@ -45,11 +45,11 @@ export class Browser {
 
     const loadBtns = h('div', { class: 'br-load' }, h('span', { class: 'row-label', text: 'LOAD' }),
       ...[0, 1, 2, 3].map((d) => h('button', {
-        class: 'nx-cbtn sm deck-load', text: String(d + 1), title: `Load selected track to deck ${d + 1}`,
+        class: `nx-cbtn sm deck-load${d > 1 ? ' adv' : ''}`, text: String(d + 1), title: `Load selected track to deck ${d + 1}`,
         style: { '--bc': u.deckColor(d) } as unknown as Partial<CSSStyleDeclaration>,
         on: { click: () => this.loadSelected(d as DeckId) },
       })),
-      h('button', { class: 'nx-cbtn sm', text: 'SMP', title: 'Load selected track into the first free sampler slot', on: { click: () => this.loadSelectedToSampler() } }));
+      h('button', { class: 'nx-cbtn sm adv', text: 'SMP', title: 'Load selected track into the first free sampler slot', on: { click: () => this.loadSelectedToSampler() } }));
     const toolbar = h('div', { class: 'br-toolbar' },
       this.search, this.caption, this.progress, h('span', { class: 'wf-spacer' }), loadBtns,
       h('button', { class: 'nx-btn', text: 'Import files', title: 'Add audio files to the library', on: { click: () => this.pickFiles() } }),

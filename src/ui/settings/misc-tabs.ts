@@ -4,7 +4,7 @@ import type { KeyNotation, LayoutMode, UiSettings } from '../../core/types';
 import { h, Scope } from '../core/dom';
 import { DEFAULT_UI, type Ui } from '../core/ui';
 import { row, section, select } from './settings';
-import { LAYOUTS } from '../layout/workspace';
+import { LAYOUTS, PAIRS } from '../layout/workspace';
 import { ZOOM_LEVELS } from '../waveform/wavemath';
 import { formatKey } from '../util/format';
 import { backupNow, exportLibrary, importLibrary, integrityCheck, relinkFromFolder, renderBackups } from '../library/maintenance';
@@ -22,12 +22,14 @@ export function interfaceTab(u: Ui, _scope: Scope): HTMLElement {
   const sample = { tonic: 9, mode: 'minor' as const };
   return h('div', { class: 'st-tab-body' },
     section('Appearance',
+      row('Interface', select([{ v: 'simple', label: 'Simple (two decks, essential controls)' }, { v: 'pro', label: 'Professional (all layouts and controls)' }], s.uiMode, (v) => set({ uiMode: v as UiSettings['uiMode'] }))),
       row('Theme', select([{ v: 'dark', label: 'Dark' }, { v: 'darker', label: 'Darker (club)' }, { v: 'high-contrast', label: 'High contrast' }], s.theme, (v) => set({ theme: v as UiSettings['theme'] }))),
       row('Accent colour', colour(s.accent, (v) => set({ accent: v }), 'Accent colour')),
       row('Deck colours', ...deckColours),
-      row('Layout', select(LAYOUTS.map((l) => ({ v: l.mode, label: l.title })), s.layout, (v) => set({ layout: v as LayoutMode }))),
+      row('Layout (Pro)', select(LAYOUTS.map((l) => ({ v: l.mode, label: l.title })), s.layout, (v) => set({ layout: v as LayoutMode }))),
+      row('Decks in 2-deck view (Pro)', select(PAIRS.map((p) => ({ v: p.join(','), label: `Deck ${p[0] + 1} + Deck ${p[1] + 1}` })), s.twoDeckPair.join(','), (v) => set({ twoDeckPair: v.split(',').map(Number) as UiSettings['twoDeckPair'] }))),
       row('Panels', h('label', { class: 'inline' }, checkbox(s.showFxPanel, (v) => set({ showFxPanel: v })), h('span', { text: 'FX panel' })),
-        h('label', { class: 'inline' }, checkbox(s.showSampler, (v) => set({ showSampler: v })), h('span', { text: 'Sampler' })),
+        h('label', { class: 'inline' }, checkbox(s.showSampler, (v) => set({ showSampler: v })), h('span', { text: 'Sampler (Pro)' })),
         h('button', { class: 'nx-btn', text: 'Reset panel sizes', on: { click: () => set({ panelSizes: {} }) } }))),
     section('Waveforms & notation',
       row('Waveform colours', select([{ v: 'rgb', label: 'RGB (low red · mid green · high blue)' }, { v: '3band', label: '3-band (layered)' }, { v: 'mono', label: 'Mono (deck colour)' }], s.waveformStyle, (v) => set({ waveformStyle: v as UiSettings['waveformStyle'] }))),

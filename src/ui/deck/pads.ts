@@ -18,7 +18,7 @@ export function padSection(u: Ui, scope: Scope, deck: DeckId, big = false): HTML
       id: `deck.${n}.pad_mode.${m.mode}`,
       label: m.short,
       title: `${m.label} pad mode`,
-      className: 'pad-mode',
+      className: ['hotcue', 'savedloop', 'roll'].includes(m.mode) ? 'pad-mode' : 'pad-mode adv',
       color: MODE_COLOURS[m.mode],
       lit: () => mode() === m.mode,
     }));

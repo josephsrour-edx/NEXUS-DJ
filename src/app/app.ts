@@ -2,7 +2,9 @@
  * Composition root: constructs every module behind its interface and wires
  * them together. The UI only ever sees the resulting AppContext.
  */
-import type { DeckId, TrackId, UiSettings } from '../core/types';
+import type { AnalysisSettings, DeckId, TrackId, UiSettings } from '../core/types';
+import { DEFAULT_ANALYSIS_SETTINGS } from '../core/types';
+import { normaliseAnalysisSettings } from './analysis-settings';
 import { DECK_IDS } from '../core/types';
 import { Emitter } from '../core/emitter';
 import { ControlRegistry, button } from '../core/controls';
@@ -64,6 +66,12 @@ export function createApp(): App {
     uiSaveTimer = setTimeout(() => { library.setSetting('ui', ui).catch(() => {}); }, 300);
   };
 
+  const setAnalysisSettings = (patch: Partial<AnalysisSettings>) => {
+    loader.analysisSettings = normaliseAnalysisSettings({ ...loader.analysisSettings, ...patch });
+    events.emit('analysis-settings', loader.analysisSettings);
+    library.setSetting('analysis', loader.analysisSettings).catch(() => {});
+  };
+
   const pads = new Pads({ engine, controls, getUi: () => ui, setUi: setUiSettings, getCustom: (d) => customPads[d] });
   const unregister: (() => void)[] = [];
 
@@ -72,6 +80,8 @@ export function createApp(): App {
     loadTrack: (d, id) => loader.loadTrack(d, id),
     loadSample: (slot, id) => loader.loadSample(slot, id),
     analyze: (ids, force) => loader.analyze(ids, force),
+    getAnalysisSettings: () => loader.analysisSettings,
+    setAnalysisSettings,
     getUiSettings: () => ui,
     setUiSettings,
     getBrowserSelection: () => selection,
@@ -86,6 +96,8 @@ export function createApp(): App {
         // Settings saved before the simple/pro redesign: start on the new two-deck simple view once.
         if (!('uiMode' in saved)) ui = { ...ui, uiMode: 'simple', layout: 'two-deck', showFxPanel: false };
       }
+      const savedAnalysis = await library.getSetting<Partial<AnalysisSettings>>('analysis');
+      if (savedAnalysis) loader.analysisSettings = normaliseAnalysisSettings({ ...DEFAULT_ANALYSIS_SETTINGS, ...savedAnalysis });
       const cp = await library.getSetting<string[][]>('pads.custom');
       if (Array.isArray(cp) && cp.length === 4) customPads = cp;
       await keyboard.load();
@@ -121,7 +133,7 @@ export function createApp(): App {
 
       // analyse anything imported that hasn't been analysed (background, never blocks playback)
       library.on('changed', async (e) => {
-        if (e.kind !== 'tracks' || !e.ids?.length) return;
+        if (e.kind !== 'tracks' || !e.ids?.length || !loader.analysisSettings.autoAnalyze) return;
         const fresh: TrackId[] = [];
         for (const id of e.ids) { const t = await library.getTrack(id); if (t && t.analysisStatus === 'none' && !t.missing) fresh.push(id); }
         if (fresh.length) loader.analyze(fresh);
@@ -147,3 +159,4 @@ export function createApp(): App {
   };
   return app;
 }
+

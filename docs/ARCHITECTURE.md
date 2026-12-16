@@ -105,3 +105,8 @@ profiles in settings or their own object store via library settings.
 | Web MIDI / WebHID | IControllerManager transports | RtMidi / hidapi / libusb in Electron main process |
 | IndexedDB blobs + FS Access handles | ILibrary sources | real paths (`TrackSource.kind = 'native'`) + SQLite optional |
 | decodeAudioData | IAudioEngine.decode | FFmpeg/libsndfile/dr_libs in native |
+
+## Analysis settings and sync notes
+
+- Beat grids are **constant by default**: one tempo, one straight grid for the whole track (`AnalysisSettings.gridMode = 'constant'`). `'dynamic'` (Settings › Analysis) lets the grid add anchors where the music really drifts. Other options: BPM range preset, BPM rounding (auto / exact / whole), auto-analyse on import. Stored as library setting `analysis`; applied on the next analysis (`ANALYSIS_VERSION` 2 re-analyses older results on load).
+- Sync latches the follower's tempo relation to the master (×0.5 / ×1 / ×2) when it locks on, so the relation and beat phase can't flip mid-mix. The phase-lock convergence time scales with the real control-tick interval (`phaseConvergeSec`) so a throttled timer can't make it overshoot and ring.

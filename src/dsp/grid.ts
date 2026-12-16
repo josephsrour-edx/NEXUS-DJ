@@ -1,10 +1,17 @@
-import type { BeatGrid, BeatGridAnchor } from '../core/types';
+import type { BeatGrid, BeatGridAnchor, BpmRounding, GridMode } from '../core/types';
 
 /** Round BPM to 0.01, snapping to the integer when within 0.03. */
 export function roundBpm(bpm: number): number {
   const r = Math.round(bpm);
   if (Math.abs(bpm - r) <= 0.03 + 1e-9) return r;
   return Math.round(bpm * 100) / 100;
+}
+
+/** Apply the user's BPM rounding preference. */
+export function applyBpmRounding(bpm: number, mode: BpmRounding = 'auto'): number {
+  if (mode === 'whole') return Math.round(bpm);
+  if (mode === 'exact') return Math.round(bpm * 100) / 100;
+  return roundBpm(bpm);
 }
 
 /** Time (s) of absolute beat index `idx` in a grid (extrapolates before/after anchors). */
@@ -67,8 +74,10 @@ export interface GridFitResult {
  * 3. Drift: recursive two-segment split while it explains ≥ 60 % of the
  *    residual energy AND smoothed residuals exceed 15 ms (min 32 beats per
  *    segment, ≤ 16 segments). Steady tracks therefore get exactly one anchor.
+ *    Only in 'dynamic' mode: 'constant' (default) always returns one anchor,
+ *    the best single tempo over the whole track.
  */
-export function fitGrid(beatSec: Float64Array, strength: Float64Array, periodSec: number): GridFitResult {
+export function fitGrid(beatSec: Float64Array, strength: Float64Array, periodSec: number, mode: GridMode = 'constant'): GridFitResult {
   const n = beatSec.length;
   const empty: GridFitResult = { grid: { anchors: [{ sec: 0, bpm: 120, beatIndex: 0 }], beatsPerBar: 4, downbeatPhase: 0 }, regularity: 0, beatCount: n };
   if (n < 4 || !(periodSec > 0)) {
@@ -123,7 +132,8 @@ export function fitGrid(beatSec: Float64Array, strength: Float64Array, periodSec
     split(lo, bs, bl, depth + 1);
     split(bs, hi, br, depth + 1);
   };
-  split(0, n, fit, 0);
+  if (mode === 'dynamic') split(0, n, fit, 0);
+  else segs.push({ lo: 0, hi: n, fit });
   // outlier rejection inside each segment (after segmentation so drift is not mistaken for outliers)
   for (const sg of segs) sg.fit = robustFit(sg.lo, sg.hi);
 

@@ -1,4 +1,4 @@
-import type { AnalysisResult, AnalysisStage, PcmData } from '../core/types';
+import type { AnalysisResult, AnalysisStage, BpmRounding, GridMode, PcmData } from '../core/types';
 import { decimateMix } from './filters';
 import { chromagram, detectKey, type KeyProfile } from './key';
 import { DEFAULT_REFERENCE_LUFS, autoGain, detectSilence, measureLoudness } from './loudness';
@@ -8,13 +8,16 @@ import { DEFAULT_BPM_RANGE } from './tempo';
 import { DEFAULT_POINTS_PER_SECOND, computeWaveform } from './waveform';
 
 /** Bump whenever an algorithm change should trigger re-analysis. */
-export const ANALYSIS_VERSION = 1;
+export const ANALYSIS_VERSION = 2; // 2: constant-tempo grids by default
 
 /** Internal analysis rate for tempo and key (decimated mono). */
 export const ANALYSIS_RATE = 11025;
 
 export interface AnalyzeOptions {
   bpmRange?: [number, number];
+  /** Default 'constant': one BPM for the whole track. */
+  gridMode?: GridMode;
+  bpmRounding?: BpmRounding;
   referenceLufs?: number;
   silenceThresholdDb?: number;
   pointsPerSecond?: number;
@@ -49,7 +52,7 @@ export function analyzePcm(pcm: PcmData, opts: AnalyzeOptions = {}): AnalysisRes
   prog('tempo', 0);
   const dec = decimateMix(pcm.channels, len, pcm.sampleRate, ANALYSIS_RATE);
   lap('decimate');
-  const rhythm = analyzeRhythm(dec.y, dec.sr, opts.bpmRange ?? DEFAULT_BPM_RANGE, (p) => prog('tempo', p));
+  const rhythm = analyzeRhythm(dec.y, dec.sr, opts.bpmRange ?? DEFAULT_BPM_RANGE, (p) => prog('tempo', p), { gridMode: opts.gridMode, bpmRounding: opts.bpmRounding });
   lap('tempo');
 
   prog('key', 0);

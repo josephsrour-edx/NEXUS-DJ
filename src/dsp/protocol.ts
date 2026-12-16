@@ -1,4 +1,4 @@
-import type { AnalysisResult, AnalysisStage, WaveformData } from '../core/types';
+import type { AnalysisResult, AnalysisStage, BpmRounding, GridMode, WaveformData } from '../core/types';
 
 /** PCM as sent to a worker (channels may be transferred or shared). */
 export interface WirePcm {
@@ -10,6 +10,8 @@ export interface WirePcm {
 
 export interface WireAnalyzeOpts {
   bpmRange?: [number, number];
+  gridMode?: GridMode;
+  bpmRounding?: BpmRounding;
   referenceLufs?: number;
   silenceThresholdDb?: number;
   pointsPerSecond?: number;

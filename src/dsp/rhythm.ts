@@ -1,6 +1,6 @@
-import type { BeatGrid } from '../core/types';
+import type { BeatGrid, BpmRounding, GridMode } from '../core/types';
 import { estimateDownbeat } from './downbeat';
-import { alignPhase, fitGrid, refitPhaseForBpm, roundBpm, shiftGrid } from './grid';
+import { alignPhase, applyBpmRounding, fitGrid, refitPhaseForBpm, shiftGrid } from './grid';
 import { attackFunction, onsetEnvelope, type OnsetEnvelope } from './onset';
 import { DEFAULT_BPM_RANGE, beatStrengths, estimateTempo, trackBeats } from './tempo';
 
@@ -12,11 +12,19 @@ export interface RhythmResult {
   onset: OnsetEnvelope;
 }
 
+export interface RhythmOptions {
+  /** 'constant' (default): one BPM for the whole track. 'dynamic': tempo may change where the music drifts. */
+  gridMode?: GridMode;
+  bpmRounding?: BpmRounding;
+}
+
 /**
  * Full tempo / beat / grid / downbeat pipeline on a mono signal
  * (typically the ≈11 kHz decimated mix).
  */
-export function analyzeRhythm(x: Float32Array, sr: number, range: [number, number] = DEFAULT_BPM_RANGE, onProgress?: (p: number) => void): RhythmResult {
+export function analyzeRhythm(x: Float32Array, sr: number, range: [number, number] = DEFAULT_BPM_RANGE, onProgress?: (p: number) => void, opts: RhythmOptions = {}): RhythmResult {
+  const gridMode = opts.gridMode ?? 'constant';
+  const rounding = opts.bpmRounding ?? 'auto';
   const duration = x.length / sr;
   const onset = onsetEnvelope(x, sr, (p) => onProgress?.(p * 0.5));
   const { env, fps } = onset;
@@ -29,10 +37,10 @@ export function analyzeRhythm(x: Float32Array, sr: number, range: [number, numbe
   for (let i = 0; i < beatsF.length; i++) beatSec[i] = beatsF[i] / fps;
   onProgress?.(0.75);
 
-  const fit = fitGrid(beatSec, strength, 60 / est.bpm);
+  const fit = fitGrid(beatSec, strength, 60 / est.bpm, gridMode);
   let grid = fit.grid;
   if (grid.anchors.length === 1) {
-    const bpm = roundBpm(grid.anchors[0].bpm);
+    const bpm = applyBpmRounding(grid.anchors[0].bpm, rounding);
     // use only strong beats for the phase re-fit
     const strong: number[] = [];
     const sorted = Array.from(strength).sort((a, b) => a - b);
@@ -41,7 +49,7 @@ export function analyzeRhythm(x: Float32Array, sr: number, range: [number, numbe
     const sec = refitPhaseForBpm(Float64Array.from(strong), bpm, grid.anchors[0].sec);
     grid = { ...grid, anchors: [{ sec, bpm, beatIndex: 0 }] };
   } else {
-    grid = { ...grid, anchors: grid.anchors.map((a) => ({ ...a, bpm: Math.round(a.bpm * 100) / 100 })) };
+    grid = { ...grid, anchors: grid.anchors.map((a) => ({ ...a, bpm: applyBpmRounding(a.bpm, rounding === 'auto' ? 'exact' : rounding) })) };
   }
   // high-resolution phase alignment (attack folding)
   const attack = attackFunction(x, sr);

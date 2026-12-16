@@ -3,8 +3,8 @@
  *   library blob → engine.decode → cached analysis (or waveform fast path + full analysis in workers) → deck.load
  * Persists cue/grid edits back to the library and records play history.
  */
-import type { AnalysisResult, DeckId, IAnalyzer, IAudioEngine, ILibrary, PcmData, TrackId } from '../core/types';
-import { DECK_IDS } from '../core/types';
+import type { AnalysisResult, AnalysisSettings, DeckId, IAnalyzer, IAudioEngine, ILibrary, PcmData, TrackId } from '../core/types';
+import { DECK_IDS, DEFAULT_ANALYSIS_SETTINGS } from '../core/types';
 import type { Emitter } from '../core/emitter';
 import type { AppEvents } from './context';
 import { ANALYSIS_VERSION } from '../dsp';
@@ -20,6 +20,8 @@ export class TrackLoader {
   private queue: TrackId[] = [];
   private running = new Map<TrackId, Promise<AnalysisResult | null>>();
   private readonly maxParallel: number;
+  /** Current analysis preferences (BPM range, constant/dynamic grid, rounding). */
+  analysisSettings: AnalysisSettings = { ...DEFAULT_ANALYSIS_SETTINGS };
 
   constructor(private engine: IAudioEngine, private library: ILibrary, private analyzer: IAnalyzer, private events: Emitter<AppEvents>) {
     this.maxParallel = Math.max(1, Math.min(2, (navigator.hardwareConcurrency || 2) - 1));
@@ -139,7 +141,8 @@ export class TrackLoader {
   private async runAnalysis(trackId: TrackId, pcm: PcmData): Promise<AnalysisResult | null> {
     await this.library.updateTrack(trackId, { analysisStatus: 'running' }).catch(() => {});
     try {
-      const a = await this.analyzer.analyze(trackId, pcm, { onProgress: (p) => this.events.emit('analysis-progress', p) });
+      const { bpmRange, gridMode, bpmRounding } = this.analysisSettings;
+      const a = await this.analyzer.analyze(trackId, pcm, { bpmRange, gridMode, bpmRounding, onProgress: (p) => this.events.emit('analysis-progress', p) });
       await this.library.saveAnalysis(trackId, a);
       this.events.emit('analysis-done', trackId);
       return a;

@@ -10,6 +10,8 @@ Last updated 2026-12-16. Evidence-based; add the test or reproduction for each.
 - Without cross-origin isolation (no SharedArrayBuffer), deck.load transfers the PCM and worklets post small state objects at ≤ 60 Hz.
 - Multichannel outputs, device switching and unplug recovery: implemented, not yet verified on real sound cards.
 
+- Soak (2026-12-16, production build, headless Chrome on a 4-core Linux VM, 4 decks playing 9 min): 2 dropouts reported by the watchdog, heap growth 1.7 MB, 0 errors. Headless Chrome has no real audio device, so this may be harness noise; needs a 30-min run on real hardware to confirm.
+
 ## Analysis
 - Accuracy measured only on synthetic fixtures; no labelled real-music set yet.
 - Minor progressions with identical pitch content to the relative major (e.g. i-VI-III-VII) report the relative major (same Camelot number).

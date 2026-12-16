@@ -44,6 +44,9 @@ export class Deck implements IDeck, SyncDeckView {
   private bend = 0;
   private syncRateV: number | null = null;
   private phaseCorr = 1;
+  /** Latched tempo relation to the sync leader (×0.5 / ×1 / ×2), decided once when locking on. */
+  private syncLatch: { leader: DeckId; mult: number } | null = null;
+  private lastSyncTickMs = 0;
   private sentRate = NaN;
   keyLock = false;
   keyShift = 0;
@@ -204,6 +207,7 @@ export class Deck implements IDeck, SyncDeckView {
       this.pcm = pcm;
       this.pcmLost = false;
       this.trackId = info.trackId;
+      this.syncLatch = null;
       this.analysis = info.analysis ?? null;
       this.grid = info.analysis?.beatGrid ?? null;
       this.cues.reset(info.cues ?? []);
@@ -393,6 +397,7 @@ export class Deck implements IDeck, SyncDeckView {
       const rate = this.baseRate();
       this.sync = false;
       this.syncRateV = null;
+      this.syncLatch = null;
       this.phaseCorr = 1;
       let f = bg.faderForRate(rate, this.tempoRange);
       if (Math.abs(f) > 1) {
@@ -441,7 +446,7 @@ export class Deck implements IDeck, SyncDeckView {
     const mb = leader.beatAtFrame(f);
     if (mb === null) return null;
     const pos = this.positionAtFrame(f);
-    const mult = (bg.syncRate(lb, ob) * ob) / lb; // 0.5 / 1 / 2 tempo relation
+    const mult = this.syncLatch?.leader === leader.id ? this.syncLatch.mult : bg.syncMultiplier(lb, ob); // 0.5 / 1 / 2 tempo relation
     return { err: bg.phaseError(mb * mult, bg.beatAt(this.grid, pos)), spb: bg.secondsPerBeatAt(this.grid, pos) };
   }
 
@@ -455,7 +460,11 @@ export class Deck implements IDeck, SyncDeckView {
   private lastPhaseSeek = 0;
 
   private updateSync(): void {
+    const nowMs = performance.now();
+    const tickSec = this.lastSyncTickMs ? (nowMs - this.lastSyncTickMs) / 1000 : 0.016;
+    this.lastSyncTickMs = nowMs;
     if (!this.sync || !this.trackId) {
+      this.syncLatch = null;
       if (this.syncRateV !== null || this.phaseCorr !== 1) { this.syncRateV = null; this.phaseCorr = 1; this.applyRate(); }
       return;
     }
@@ -464,6 +473,7 @@ export class Deck implements IDeck, SyncDeckView {
     const lb = leader?.effectiveBpm() ?? null;
     if (!leader || lb === null || !ob) {
       // we are master (or nothing to follow): fader-controlled tempo
+      this.syncLatch = null;
       if (this.syncRateV !== null) {
         this.pitchFader = Math.max(-1, Math.min(1, bg.faderForRate(this.syncRateV, this.tempoRange)));
         this.syncRateV = null;
@@ -472,7 +482,8 @@ export class Deck implements IDeck, SyncDeckView {
       this.applyRate();
       return;
     }
-    this.syncRateV = bg.syncRate(lb, ob);
+    if (this.syncLatch?.leader !== leader.id) this.syncLatch = { leader: leader.id, mult: bg.syncMultiplier(lb, ob) };
+    this.syncRateV = bg.syncRate(lb, ob, true, this.syncLatch.mult);
     // continuous phase lock (needs grids on both sides and both playing)
     let corr = 1;
     const p = this.wantPlay ? this.phaseNow() : null;
@@ -482,7 +493,7 @@ export class Deck implements IDeck, SyncDeckView {
           this.lastPhaseSeek = performance.now();
           this.seekRel(p.err * p.spb);
         }
-      } else corr = bg.phaseCorrection(p.err, p.spb, this.syncRateV);
+      } else corr = bg.phaseCorrection(p.err, p.spb, this.syncRateV, bg.phaseConvergeSec(tickSec));
     }
     this.phaseCorr = corr;
     this.applyRate();

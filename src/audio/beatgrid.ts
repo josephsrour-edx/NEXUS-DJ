@@ -102,20 +102,42 @@ export function phaseError(masterBeat: number, followerBeat: number): number {
 }
 
 /**
- * Tempo multiplier for the follower so its effective bpm matches the master.
- * Chooses half/double-time matching (×0.5, ×1, ×2 of master bpm) when that
- * gives a rate closer to 1 (e.g. 70 bpm track synced to 140 bpm master).
+ * Tempo relation (×0.5, ×1 or ×2 of the master bpm) the follower should lock
+ * to: the one giving a playback rate closest to 1 (e.g. a 70 bpm track synced
+ * to a 140 bpm master plays at 70). Callers should LATCH this when sync
+ * engages: re-deciding it every tick flips the relation (and the beat phase)
+ * whenever the master tempo crosses the midpoint.
  */
-export function syncRate(masterBpm: number, followerOriginalBpm: number, allowHalfDouble = true): number {
-  if (!(masterBpm > 0) || !(followerOriginalBpm > 0)) return 1;
-  let best = masterBpm / followerOriginalBpm;
-  if (allowHalfDouble) {
-    for (const m of [0.5, 2]) {
-      const r = (masterBpm * m) / followerOriginalBpm;
-      if (Math.abs(Math.log(r)) < Math.abs(Math.log(best)) - 1e-9) best = r;
-    }
+export function syncMultiplier(masterBpm: number, followerOriginalBpm: number, allowHalfDouble = true): number {
+  if (!(masterBpm > 0) || !(followerOriginalBpm > 0) || !allowHalfDouble) return 1;
+  let best = 1;
+  let bestErr = Math.abs(Math.log(masterBpm / followerOriginalBpm));
+  for (const m of [0.5, 2]) {
+    const e = Math.abs(Math.log((masterBpm * m) / followerOriginalBpm));
+    if (e < bestErr - 1e-9) { best = m; bestErr = e; }
   }
   return best;
+}
+
+/**
+ * Tempo multiplier for the follower so its effective bpm matches the master
+ * (`mult` = latched tempo relation from syncMultiplier; chosen fresh if omitted).
+ */
+export function syncRate(masterBpm: number, followerOriginalBpm: number, allowHalfDouble = true, mult?: number): number {
+  if (!(masterBpm > 0) || !(followerOriginalBpm > 0)) return 1;
+  const m = mult ?? syncMultiplier(masterBpm, followerOriginalBpm, allowHalfDouble);
+  return (masterBpm * m) / followerOriginalBpm;
+}
+
+/**
+ * Convergence time for the phase lock given the real control-tick interval.
+ * The correction is held until the next tick, so the loop gain is
+ * tick/convergeSec; keeping that ≤ 0.5 avoids overshoot and oscillation
+ * when the browser throttles timers (background tab, busy main thread).
+ */
+export function phaseConvergeSec(tickSec: number, base = 0.5): number {
+  if (!(tickSec > 0)) return base;
+  return Math.min(10, Math.max(base, 2 * tickSec));
 }
 
 /** Pitch fader value (-1..1) that produces `rate` for a tempo range in ±%. Unclamped. */

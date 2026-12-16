@@ -104,12 +104,44 @@ export interface AnalysisProgress {
   progress: number; // 0..1
 }
 
+/**
+ * Beat-grid mode. 'constant' (default): one tempo for the whole track, like
+ * Rekordbox "Normal" / Traktor / Serato. 'dynamic': the grid may change tempo
+ * where the music really drifts (live drummers, old records).
+ */
+export type GridMode = 'constant' | 'dynamic';
+/** 'auto' snaps to the whole number when within 0.03 BPM, else 0.01; 'whole' always rounds; 'exact' keeps 0.01. */
+export type BpmRounding = 'auto' | 'whole' | 'exact';
+
+/** Per-analysis options (all optional; defaults = DEFAULT_ANALYSIS_SETTINGS). */
+export interface AnalyzeRequestOptions {
+  bpmRange?: [number, number];
+  gridMode?: GridMode;
+  bpmRounding?: BpmRounding;
+}
+
+/** User-facing analysis preferences (persisted as library setting 'analysis'). */
+export interface AnalysisSettings {
+  bpmRange: [number, number];
+  gridMode: GridMode;
+  bpmRounding: BpmRounding;
+  /** Analyse tracks automatically when they are imported. */
+  autoAnalyze: boolean;
+}
+
+export const DEFAULT_ANALYSIS_SETTINGS: AnalysisSettings = {
+  bpmRange: [70, 180],
+  gridMode: 'constant',
+  bpmRounding: 'auto',
+  autoAnalyze: true,
+};
+
 /** Implemented by dsp/ (runs in Web Workers). */
 export interface IAnalyzer {
   analyze(
     trackId: TrackId,
     pcm: PcmData,
-    opts?: { onProgress?: (p: AnalysisProgress) => void; bpmRange?: [number, number] },
+    opts?: { onProgress?: (p: AnalysisProgress) => void } & AnalyzeRequestOptions,
   ): Promise<AnalysisResult>;
   cancel(trackId: TrackId): void;
   /** Waveform only (fast path for quick display while full analysis runs). */

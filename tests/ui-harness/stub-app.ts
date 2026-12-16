@@ -9,6 +9,7 @@ import { Emitter } from '../../src/core/emitter';
 import { StubEngine } from './stub-engine';
 import { StubLibrary, analysisFor } from './stub-library';
 import { DEFAULT_UI } from '../../src/ui/core/ui';
+import { DEFAULT_ANALYSIS_SETTINGS, type AnalysisSettings } from '../../src/core/types';
 
 const SIZES: [string, number][] = [['1_32', 1 / 32], ['1_16', 1 / 16], ['1_8', 1 / 8], ['1_4', 1 / 4], ['1_2', 1 / 2], ['1', 1], ['2', 2], ['4', 4], ['8', 8], ['16', 16], ['32', 32]];
 const RANGES: TempoRange[] = [6, 10, 16, 25, 50, 100];
@@ -193,6 +194,7 @@ export function createStubContext(o: HarnessOptions): { ctx: AppContext; engine:
   const events = new Emitter<AppEvents>();
   const controls = new ControlRegistry(50);
   let ui: UiSettings = { ...DEFAULT_UI, ...o.ui };
+  let analysisSettings: AnalysisSettings = { ...DEFAULT_ANALYSIS_SETTINGS };
   let selection: TrackId[] = [];
   const caps: Capabilities = { audioWorklet: true, setSinkId: true, sharedArrayBuffer: true, webMidi: true, webMidiSysex: false, webHid: true, fileSystemAccess: true, offscreenCanvas: true, persistentStorage: false };
   const loadTrack = async (deck: DeckId, id: TrackId) => {
@@ -214,6 +216,8 @@ export function createStubContext(o: HarnessOptions): { ctx: AppContext; engine:
     engine, library, analyzer: {} as IAnalyzer, controllers: new StubControllers(), controls, keyboard: new StubKeyboard(), events,
     loadTrack, loadSample: async (slot, id) => { const t = await library.getTrack(id); engine.sampler.setSlot(slot, {}); engine.sampler.slots[slot] = { ...engine.sampler.slots[slot], loaded: true, name: t?.title ?? 'Sample' }; },
     analyze: (ids) => { for (const id of ids) events.emit('analysis-progress', { trackId: id, stage: 'tempo', progress: 0.4 }); },
+    getAnalysisSettings: () => analysisSettings,
+    setAnalysisSettings: (p) => { analysisSettings = { ...analysisSettings, ...p }; events.emit('analysis-settings', analysisSettings); },
     getUiSettings: () => ui,
     setUiSettings: (p) => { ui = { ...ui, ...p }; events.emit('ui-settings', ui); },
     getBrowserSelection: () => selection,

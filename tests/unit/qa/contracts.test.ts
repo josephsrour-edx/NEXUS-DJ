@@ -87,5 +87,5 @@ describe.skipIf(!(dsp.m?.camelot && lib.m?.keyToCamelot))('key notation is consi
   it('fixture truth Camelot strings match dsp.formatKey', async () => {
     const { ensureFixtures } = await import('./lib/fixtures');
     for (const t of Object.values(ensureFixtures().truth.files)) if (t.key) expect(dsp.m!.formatKey({ tonic: t.key.tonic, mode: t.key.mode }, 'camelot')).toBe(t.key.camelot);
-  });
+  }, 120000); // first call may generate the fixtures
 });

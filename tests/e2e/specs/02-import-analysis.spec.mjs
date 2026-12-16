@@ -75,7 +75,7 @@ describe('Analysis accuracy vs ground truth', () => {
       expect(Math.abs(a.waveform.len - a.duration * a.waveform.pps), 'waveform length ≈ duration × pps').toBeLessThanOrEqual(a.waveform.pps * 0.1 + 2);
     }, { timeout: 30000 });
 
-    if (t.bpm && t.kind !== 'loudness') {
+    if (t.bpm && t.kind !== 'loudness' && t.kind !== 'tempo-change') {
       it(`${n}: BPM ${t.bpm} ±${TOL.bpm}`, async (s) => {
         const a = res[n]?.analysis; expect(a, 'analysis').toBeDefined();
         const ratio = a.bpm / t.bpm;
@@ -95,14 +95,34 @@ describe('Analysis accuracy vs ground truth', () => {
       }
     }
     if (t.kind === 'tempo-change') {
-      it(`${n}: variable-tempo grid (120 → 126 at ${t.tempoChangeSec.toFixed(2)} s)`, async () => {
-        const g = res[n]?.analysis?.beatGrid; expect(g?.anchors?.length, 'needs ≥2 anchors').toBeGreaterThanOrEqual(2);
+      it(`${n}: default constant grid — one BPM for the whole track`, async () => {
+        const g = res[n]?.analysis?.beatGrid; expect(g?.anchors?.length, 'anchors (constant mode)').toBe(1);
+        const bpm = res[n].analysis.bpm;
+        expect(bpm, 'track BPM equals the grid BPM').toBe(g.anchors[0].bpm);
+        expect(bpm > 119.5 && bpm < 126.5, `constant BPM ${bpm} between the two tempos`).toBe(true);
+      });
+      it(`${n}: dynamic mode (Settings › Analysis) gives a variable-tempo grid (120 → 126 at ${t.tempoChangeSec.toFixed(2)} s)`, async (s) => {
+        const g = await s.eval(async ([name]) => {
+          const app = window.__nexus; const id = await window.__qa.trackId(name);
+          app.setAnalysisSettings({ gridMode: 'dynamic' });
+          try {
+            app.analyze([id], true);
+            const t0 = performance.now();
+            for (;;) {
+              const a = await app.library.getAnalysis(id);
+              if (a && a.beatGrid.anchors.length >= 2) return a.beatGrid;
+              if (performance.now() - t0 > 120000) return a?.beatGrid ?? null;
+              await new Promise((r) => setTimeout(r, 250));
+            }
+          } finally { app.setAnalysisSettings({ gridMode: 'constant' }); }
+        }, [n]);
+        expect(g?.anchors?.length, 'needs ≥2 anchors').toBeGreaterThanOrEqual(2);
         const before = g.anchors.filter((x) => x.sec < t.tempoChangeSec - 1); const after = g.anchors.filter((x) => x.sec > t.tempoChangeSec + 1 || (x.sec >= t.tempoChangeSec - 0.6 && x.bpm > 123));
         expect(before.at(-1)?.bpm, 'bpm before change').toBeCloseTo(120, 0.2);
         expect(after[0]?.bpm, 'bpm after change').toBeCloseTo(126, 0.2);
         const change = g.anchors.find((x) => x.bpm > 123);
         expect(Math.abs(change.sec - t.tempoChangeSec), 'change point (s)').toBeLessThanOrEqual(0.5);
-      });
+      }, { timeout: 150000 });
     }
     if (t.key) {
       it(`${n}: key ${t.key.name} (${t.key.camelot})`, async (s) => {

@@ -40,8 +40,14 @@ describe.skipIf(!dsp?.analyzePcm)('dsp.analyzePcm vs ground truth', () => {
     }, 120000);
   }
 
-  it('tempo change 120 → 126 produces a variable grid', () => {
-    const a = analyse('tempo_change_120_126.wav'); const t = truth.files['tempo_change_120_126.wav'];
+  it('tempo change 120 → 126: default (constant) grid keeps ONE bpm for the whole track', () => {
+    const a = analyse('tempo_change_120_126.wav');
+    expect(a.beatGrid.anchors).toHaveLength(1);
+    expect(a.bpm).toBe(a.beatGrid.anchors[0].bpm);
+  }, 120000);
+
+  it('tempo change 120 → 126 in dynamic mode produces a variable grid', () => {
+    const a = dsp!.analyzePcm(readPcm('tempo_change_120_126.wav'), { gridMode: 'dynamic' }); const t = truth.files['tempo_change_120_126.wav'];
     expect(a.beatGrid.anchors.length).toBeGreaterThanOrEqual(2);
     const change = a.beatGrid.anchors.find((x: { bpm: number }) => x.bpm > 123);
     expect(change, 'anchor with ~126 BPM').toBeDefined();

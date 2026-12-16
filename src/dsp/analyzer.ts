@@ -1,4 +1,4 @@
-import type { AnalysisProgress, AnalysisResult, IAnalyzer, PcmData, TrackId, WaveformData } from '../core/types';
+import type { AnalysisProgress, AnalysisResult, AnalyzeRequestOptions, IAnalyzer, PcmData, TrackId, WaveformData } from '../core/types';
 import type { FromWorker, ToWorker, WireAnalyzeOpts, WirePcm } from './protocol';
 import { DEFAULT_POINTS_PER_SECOND } from './waveform';
 import { handleRequest } from './worker-handler';
@@ -104,10 +104,10 @@ export class AnalyzerPool implements IAnalyzer {
     this.factory = o.createWorker ?? defaultWorkerFactory();
   }
 
-  analyze(trackId: TrackId, pcm: PcmData, opts?: { onProgress?: (p: AnalysisProgress) => void; bpmRange?: [number, number] }): Promise<AnalysisResult> {
+  analyze(trackId: TrackId, pcm: PcmData, opts?: { onProgress?: (p: AnalysisProgress) => void } & AnalyzeRequestOptions): Promise<AnalysisResult> {
     return this.enqueue<AnalysisResult>({
       prio: 1, trackId, pcm, pointsPerSecond: this.o.pointsPerSecond ?? DEFAULT_POINTS_PER_SECOND, onProgress: opts?.onProgress,
-      opts: { bpmRange: opts?.bpmRange, referenceLufs: this.o.referenceLufs, silenceThresholdDb: this.o.silenceThresholdDb, pointsPerSecond: this.o.pointsPerSecond },
+      opts: { bpmRange: opts?.bpmRange, gridMode: opts?.gridMode, bpmRounding: opts?.bpmRounding, referenceLufs: this.o.referenceLufs, silenceThresholdDb: this.o.silenceThresholdDb, pointsPerSecond: this.o.pointsPerSecond },
     });
   }
 

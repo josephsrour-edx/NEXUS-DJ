@@ -1,14 +1,16 @@
 /** Settings & hardware dialog with tabs. Each tab has its own scope (disposed on switch/close). */
 import { h, setClass, Scope } from '../core/dom';
 import type { Ui } from '../core/ui';
+import { analysisTab } from './analysis-tab';
 import { audioTab } from './audio-tab';
 import { controllersTab } from './controllers-tab';
 import { keyboardTab } from './keyboard-tab';
 import { interfaceTab, libraryTab, capabilitiesTab } from './misc-tabs';
 
-export type SettingsTab = 'audio' | 'controllers' | 'keyboard' | 'interface' | 'library' | 'capabilities';
+export type SettingsTab = 'audio' | 'analysis' | 'controllers' | 'keyboard' | 'interface' | 'library' | 'capabilities';
 const TABS: { id: SettingsTab; label: string; build: (u: Ui, s: Scope) => HTMLElement }[] = [
   { id: 'audio', label: 'Audio', build: audioTab },
+  { id: 'analysis', label: 'Analysis', build: analysisTab },
   { id: 'controllers', label: 'Controllers', build: controllersTab },
   { id: 'keyboard', label: 'Keyboard', build: keyboardTab },
   { id: 'interface', label: 'Interface', build: interfaceTab },

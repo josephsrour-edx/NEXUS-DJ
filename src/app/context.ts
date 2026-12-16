@@ -1,6 +1,6 @@
 import type {
   DeckId, IAnalyzer, IAudioEngine, IControlRegistry, IControllerManager, ILibrary,
-  KeyBinding, TrackId, UiSettings, AnalysisProgress,
+  KeyBinding, TrackId, UiSettings, AnalysisProgress, AnalysisSettings,
 } from '../core/types';
 import type { Emitter } from '../core/emitter';
 
@@ -12,6 +12,7 @@ export type AppEvents = {
   'analysis-progress': [p: AnalysisProgress];
   'analysis-done': [trackId: TrackId];
   'ui-settings': [s: UiSettings];
+  'analysis-settings': [s: AnalysisSettings];
   'toast': [msg: string, level: 'info' | 'warn' | 'error'];
   'browser-selection': [trackIds: TrackId[]];
 };
@@ -44,6 +45,9 @@ export interface AppContext {
   loadSample(slot: number, trackId: TrackId): Promise<void>;
   /** Queue analysis for tracks (background workers). */
   analyze(trackIds: TrackId[], force?: boolean): void;
+  /** Analysis preferences (BPM range, constant/dynamic grid, rounding, auto-analyse). Apply to the next analysis. */
+  getAnalysisSettings(): AnalysisSettings;
+  setAnalysisSettings(patch: Partial<AnalysisSettings>): void;
   getUiSettings(): UiSettings;
   setUiSettings(patch: Partial<UiSettings>): void;
   /** Currently selected tracks in the browser (for load-to-deck controls) */

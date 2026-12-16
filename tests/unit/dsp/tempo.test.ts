@@ -54,12 +54,42 @@ describe('tempo, beat phase and grid', () => {
     expect(Math.abs(r.bpm - 87)).toBeLessThanOrEqual(0.1);
   });
 
-  it('tempo step → two anchors, all beats within ±10 ms', () => {
+  it('constant mode (default): tempo step still gives ONE anchor and one BPM', () => {
     const beats: number[] = [];
     let t = 0.2;
     while (t < 120) { beats.push(t); t += 60 / (t < 60 ? 128 : 132); }
     const d = decimate(kicksAt(beats, 120), 44100, 11025);
     const r = analyzeRhythm(d.y, d.sr);
+    expect(r.grid.anchors).toHaveLength(1);
+    expect(r.bpm).toBe(r.grid.anchors[0].bpm);
+    expect(r.bpm).toBeGreaterThan(127.5);
+    expect(r.bpm).toBeLessThan(132.5);
+  });
+
+  it('constant mode (default): gradual drift 120 → 126 BPM gives ONE anchor', () => {
+    const beats: number[] = [];
+    let t = 0.2;
+    while (t < 178) { beats.push(t); t += 60 / (120 + (6 * t) / 180); }
+    const d = decimate(kicksAt(beats, 180), 44100, 11025);
+    const r = analyzeRhythm(d.y, d.sr, undefined, undefined, { gridMode: 'constant' });
+    expect(r.grid.anchors).toHaveLength(1);
+    expect(r.bpm).toBeGreaterThan(119.5);
+    expect(r.bpm).toBeLessThan(126.5);
+  });
+
+  it('BPM rounding option: whole / exact', () => {
+    const { x, sr } = drumTrack({ bpm: 127.35, seconds: 60, offset: 0.11 });
+    const d = decimate(x, sr, 11025);
+    expect(analyzeRhythm(d.y, d.sr, undefined, undefined, { bpmRounding: 'whole' }).bpm).toBe(127);
+    expect(Math.abs(analyzeRhythm(d.y, d.sr, undefined, undefined, { bpmRounding: 'exact' }).bpm - 127.35)).toBeLessThanOrEqual(0.02);
+  });
+
+  it('dynamic mode: tempo step → two anchors, all beats within ±10 ms', () => {
+    const beats: number[] = [];
+    let t = 0.2;
+    while (t < 120) { beats.push(t); t += 60 / (t < 60 ? 128 : 132); }
+    const d = decimate(kicksAt(beats, 120), 44100, 11025);
+    const r = analyzeRhythm(d.y, d.sr, undefined, undefined, { gridMode: 'dynamic' });
     expect(r.grid.anchors.length).toBe(2);
     expect(r.grid.anchors.map((a) => a.bpm)).toEqual([128, 132]);
     let maxErr = 0;
@@ -67,12 +97,12 @@ describe('tempo, beat phase and grid', () => {
     expect(maxErr).toBeLessThan(0.010);
   });
 
-  it('gradual drift 120 → 126 BPM → multiple anchors, beats within ±25 ms', () => {
+  it('dynamic mode: gradual drift 120 → 126 BPM → multiple anchors, beats within ±25 ms', () => {
     const beats: number[] = [];
     let t = 0.2;
     while (t < 178) { beats.push(t); t += 60 / (120 + (6 * t) / 180); }
     const d = decimate(kicksAt(beats, 180), 44100, 11025);
-    const r = analyzeRhythm(d.y, d.sr);
+    const r = analyzeRhythm(d.y, d.sr, undefined, undefined, { gridMode: 'dynamic' });
     expect(r.grid.anchors.length).toBeGreaterThan(2);
     let maxErr = 0;
     beats.forEach((b, k) => { maxErr = Math.max(maxErr, Math.abs(beatTime(r.grid, k) - b)); });

@@ -147,3 +147,48 @@ describe('loop math', () => {
     expect(bg.shiftGrid(varGrid, 0.1).anchors.map((a) => a.sec)).toEqual([1.1, 9.1]);
   });
 });
+
+describe('sync: latched tempo relation and phase-lock stability', () => {
+  it('syncMultiplier picks ×1 / ×2 / ×0.5 and syncRate honours a latched multiplier', () => {
+    expect(bg.syncMultiplier(128, 125)).toBe(1);
+    expect(bg.syncMultiplier(140, 70)).toBe(0.5);
+    expect(bg.syncMultiplier(70, 140)).toBe(2);
+    // around the midpoint a fresh decision would flip; a latched one must not
+    expect(bg.syncRate(99, 140, true, 1)).toBeCloseTo(99 / 140);
+    expect(bg.syncRate(99, 140, true, 2)).toBeCloseTo(198 / 140);
+  });
+
+  /** Closed-loop simulation of the follower phase lock with a given control-tick interval. */
+  function simulate(tickSec: number, seconds: number, initialErrBeats: number) {
+    const master = 128, follower = 124.5;
+    const fGrid = bg.constantGrid(follower, 0.31);
+    const mult = bg.syncMultiplier(master, follower);
+    const base = bg.syncRate(master, follower, true, mult);
+    let t = 0;
+    let x = bg.secAtBeat(fGrid, 8 - initialErrBeats); // follower track position
+    const mBeat = (tt: number) => 8 + (tt * master) / 60;
+    const errs: number[] = [];
+    while (t < seconds) {
+      const err = bg.phaseError(mBeat(t) * mult, bg.beatAt(fGrid, x));
+      errs.push(err);
+      const corr = bg.phaseCorrection(err, bg.secondsPerBeatAt(fGrid, x), base, bg.phaseConvergeSec(tickSec));
+      // correction is held until the next tick; integrate finely in between
+      const steps = Math.max(1, Math.round(tickSec / 0.001));
+      for (let i = 0; i < steps; i++) x += base * corr * (tickSec / steps);
+      t += tickSec;
+    }
+    return errs;
+  }
+
+  it('converges at the normal 60 Hz tick', () => {
+    const e = simulate(1 / 60, 8, 0.08);
+    expect(Math.abs(e[e.length - 1])).toBeLessThan(0.003);
+  });
+
+  it('does not overshoot/oscillate when the tick is throttled to 1 s', () => {
+    const e = simulate(1, 30, 0.08);
+    expect(Math.abs(e[e.length - 1])).toBeLessThan(0.003);
+    // never changes sign by more than the deadband (no ringing)
+    for (const v of e) expect(v).toBeGreaterThan(-0.003);
+  });
+});

@@ -3,3 +3,4 @@ dist
 *.log
 public/models/*.onnx
 public/models/*.part
+.nexus-version

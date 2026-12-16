@@ -44,6 +44,12 @@ if defined NEED_INSTALL (
   > "node_modules\.nexus-lock-hash" echo %LOCKHASH%
 )
 
+rem ---- Stem model (retry if the download during install failed) ----
+if not exist "public\models\htdemucs.onnx" (
+  echo Downloading the stem separation model, about 170 MB...
+  call npm run stems:model
+)
+
 rem ---- Start the app server in its own minimised window ----
 echo Starting NEXUS DJ...
 start "NEXUS DJ server (close this window to quit)" /min cmd /c "npm run dev -- --strictPort"

@@ -35,6 +35,9 @@ export function mountApp(root: HTMLElement, ctx: AppContext): MountedApp {
   scope.listen(document, 'keydown', (e: KeyboardEvent) => {
     if (e.key === 'Escape' && isTextInput(document.activeElement)) { (document.activeElement as HTMLElement).blur(); return; }
     if (isTextInput(e.target)) return;
+    // A key already consumed by a global shortcut (ctx.keyboard listens in the window capture phase and
+    // calls preventDefault) must not also trigger the UI fallbacks; e.g. '/' is bound to the crossfader by default.
+    if (e.defaultPrevented) return;
     if ((e.key === 'f' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey)) {
       e.preventDefault();
       ws.browser.focusSearch();

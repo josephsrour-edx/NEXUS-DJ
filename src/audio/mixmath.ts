@@ -32,6 +32,19 @@ export function eqGain(v: number, kill = false): number {
   return c * c;
 }
 
+/** Knob values within this of centre count as "flat" for the EQ dry-path bypass (±0.03 dB). */
+export const EQ_FLAT_DEADBAND = 0.005;
+/** True when the isolator would be (near-)unity on every band: the strip can bypass it. */
+export function eqIsFlat(low: number, mid: number, high: number, kills: { low: boolean; mid: boolean; high: boolean }): boolean {
+  if (kills.low || kills.mid || kills.high) return false;
+  return Math.abs(low) <= EQ_FLAT_DEADBAND && Math.abs(mid) <= EQ_FLAT_DEADBAND && Math.abs(high) <= EQ_FLAT_DEADBAND;
+}
+
+/** Linear Q of the two biquad sections of a 4th-order Butterworth filter (1/(2cos(π/8)), 1/(2cos(3π/8))). */
+export const BW4_Q: readonly number[] = [1 / (2 * Math.cos(Math.PI / 8)), 1 / (2 * Math.cos((3 * Math.PI) / 8))];
+/** Linear Q → WebAudio lowpass/highpass Q (dB). */
+export const qToDb = (q: number) => 20 * Math.log10(q);
+
 /** Trim knob 0..1 → dB: 0 → −24 dB… 0.5 → 0 dB … 1 → +12 dB (piecewise linear in dB). */
 export function trimKnobToDb(v01: number): number {
   const v = clamp(v01, 0, 1);

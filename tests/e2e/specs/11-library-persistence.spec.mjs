@@ -49,12 +49,28 @@ describe('Library persistence', () => {
     await s.reload();
     const after = await snapshot(s);
     expect(after.total, 'track count').toBe(before.total);
-    expect(after.tracks, 'track records').toEqual(before.tracks);
+    // analysisStatus 'queued'/'running' is transient (background analysis in flight when the page unloads); the library
+    // resets it on open and the app re-queues unfinished analysis on startup, so the persistent record is compared without
+    // it. Persistent outcomes ('done'/'error') must survive; unfinished tracks must resume and finish after reload.
+    const noStatus = (ts) => ts.map(({ analysed, ...t }) => t);
+    expect(noStatus(after.tracks), 'track records').toEqual(noStatus(before.tracks));
+    for (const t of before.tracks) if (t.analysed === 'done') expect(after.tracks.find((x) => x.f === t.f)?.analysed, `${t.f} analysis kept`).toBe('done');
+    const unfinished = before.tracks.filter((t) => t.analysed !== 'done' && t.analysed !== 'error').map((t) => t.f);
+    const resumed = await s.eval(async (files) => {
+      const lib = window.__nexus.library; const t0 = Date.now(); let st = {};
+      while (Date.now() - t0 < 120000) {
+        const { tracks } = await lib.queryTracks({}); st = Object.fromEntries(tracks.filter((t) => files.includes(t.fileName)).map((t) => [t.fileName, t.analysisStatus]));
+        if (Object.values(st).every((x) => x === 'done' || x === 'error')) break;
+        await window.__qa.sleep(250);
+      }
+      return st;
+    }, unfinished);
+    for (const f of unfinished) expect(resumed[f], `${f}: analysis interrupted by reload resumes and finishes`).toBe('done');
     expect(after.cues, 'cues').toEqual(before.cues);
     expect(after.playlists, 'playlist tree').toEqual(before.playlists);
     expect(after.plTracks, 'playlist contents & order').toEqual(before.plTracks);
     expect(after.history, 'history').toBe(before.history);
-  });
+  }, { timeout: 150000 });
 
   it('settings and UI settings survive reload', async (s) => {
     await s.reload();

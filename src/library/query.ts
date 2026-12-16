@@ -157,7 +157,8 @@ export class TrackIndex {
     const prev = this.byId.get(t.id);
     if (prev && prev.fingerprint !== t.fingerprint) this.byFingerprint.get(prev.fingerprint)?.delete(t.id);
     this.byId.set(t.id, t);
-    this.hay.set(t.id, normalize([t.title, t.artist, t.album, t.genre, t.comment].join('\n')));
+    // file name is searchable too (untagged files often only carry meaningful info in their name)
+    this.hay.set(t.id, normalize([t.title, t.artist, t.album, t.genre, t.comment, t.fileName].join('\n')));
     if (t.fingerprint) {
       let s = this.byFingerprint.get(t.fingerprint);
       if (!s) this.byFingerprint.set(t.fingerprint, (s = new Set()));

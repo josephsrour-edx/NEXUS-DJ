@@ -117,8 +117,10 @@ describe('MIDI (fake device)', () => {
 
   it('profile export → import round-trip; conflicts detected', async (s) => {
     const r = await s.eval(async (PID) => {
-      const cm = window.__nexus.controllers; const json = cm.exportProfile(PID); const p = JSON.parse(json);
-      const imported = await cm.importProfile(JSON.stringify({ ...p, id: 'qa-imported', name: 'QA imported' }));
+      // exportProfile() returns a versioned envelope { format, schemaVersion, exportedAt, profile } (src/controllers/profiles/schema.ts);
+      // the IControllerManager contract only promises a JSON string, so the spec unwraps the envelope instead of assuming a bare profile.
+      const cm = window.__nexus.controllers; const json = cm.exportProfile(PID); const env = JSON.parse(json); const p = env.profile ?? env;
+      const imported = await cm.importProfile(JSON.stringify(env.profile ? { ...env, profile: { ...p, id: 'qa-imported', name: 'QA imported' } } : { ...p, id: 'qa-imported', name: 'QA imported' }));
       const dup = { ...p, id: 'qa-conflict', name: 'QA conflict', mappings: [p.mappings[0], { ...p.mappings[0], id: 'dup', control: 'deck.1.cue' }] };
       await cm.saveProfile(dup);
       return { same: JSON.stringify(imported.mappings.map((m) => [m.midi, m.control])) === JSON.stringify(p.mappings.map((m) => [m.midi, m.control])), conflicts: cm.findConflicts('qa-conflict').length };

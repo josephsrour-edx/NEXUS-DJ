@@ -145,3 +145,22 @@ describe('LR4 isolator crossover is magnitude-flat (analytic biquad responses)',
     }
   });
 });
+
+describe('EQ bypass + LR8 constants', () => {
+  it('eqIsFlat only when centred (±deadband) and no kills', () => {
+    const k = { low: false, mid: false, high: false };
+    expect(mm.eqIsFlat(0, 0, 0, k)).toBe(true);
+    expect(mm.eqIsFlat(0.004, -0.004, 0, k)).toBe(true);
+    expect(mm.eqIsFlat(0.02, 0, 0, k)).toBe(false);
+    expect(mm.eqIsFlat(0, 0, 0, { ...k, mid: true })).toBe(false);
+  });
+  it('Butterworth-4 section Qs', () => {
+    expect(mm.BW4_Q[0]).toBeCloseTo(0.5412, 4);
+    expect(mm.BW4_Q[1]).toBeCloseTo(1.3066, 4);
+    expect(mm.qToDb(Math.SQRT1_2)).toBeCloseTo(mm.BUTTERWORTH_Q_DB, 9);
+  });
+  it('kills are true kills (−∞ on the band path)', () => {
+    expect(mm.eqGain(0.3, true)).toBe(0);
+    expect(mm.eqGain(-1)).toBe(0);
+  });
+});

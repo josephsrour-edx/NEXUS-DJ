@@ -42,6 +42,18 @@ describe('fxFactory with a fake AudioContext', () => {
     fxFactory = (await import('../../../src/dsp/fx/factory')).fxFactory;
   });
 
+  it('default echo-type tails decay to -60 dB within ~5 s at 1 beat / 120 BPM (pingpong feedback is per bounce)', async () => {
+    const { ctx } = makeFakeContext();
+    await fxFactory.prepare(ctx);
+    for (const type of ['echo', 'delay', 'pingpong'] as FxType[]) {
+      const fx = fxFactory.create(ctx, type);
+      fx.setTiming(0.5, 1);
+      expect(fx.tailSec, type).toBeGreaterThan(1);
+      expect(fx.tailSec, type).toBeLessThan(5.6);
+      fx.dispose();
+    }
+  });
+
   it('refuses worklet FX before prepare(), then builds every type', async () => {
     const { ctx, params } = makeFakeContext();
     expect(() => fxFactory.create(ctx, 'roll')).toThrow(/prepare/);

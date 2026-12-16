@@ -46,7 +46,7 @@ export class EchoFx extends BaseFx {
   }
 }
 
-/** Clean digital delay; `spread` lengthens the right channel up to +25 %. */
+/** Clean digital delay; `spread` lengthens the right channel up to +25 % (default 0.25 → R lags by 1/16 of the delay: a wide stereo delay). */
 export class DelayFx extends BaseFx {
   private readonly dL: DelayNode;
   private readonly dR: DelayNode;
@@ -87,11 +87,16 @@ export class DelayFx extends BaseFx {
   }
 }
 
-/** Ping-pong: mono sum → L delay → R delay → feedback → L; `width` blends L/R. */
+/**
+ * Ping-pong: mono sum → L delay → (feedback) → R delay → (feedback) → L …
+ * Feedback is applied on every bounce, so repeat n has gain feedback^(n-1)
+ * and the tail decays at the same per-repeat rate as Echo. `width` blends L/R.
+ */
 export class PingPongFx extends BaseFx {
   private readonly dL: DelayNode;
   private readonly dR: DelayNode;
-  private readonly fb: GainNode;
+  private readonly fbLR: GainNode;
+  private readonly fbRL: GainNode;
   private readonly gLL: GainNode; private readonly gLR: GainNode;
   private readonly gRL: GainNode; private readonly gRR: GainNode;
 
@@ -101,11 +106,12 @@ export class PingPongFx extends BaseFx {
     mono.channelCount = 1; mono.channelCountMode = 'explicit'; mono.channelInterpretation = 'speakers';
     this.dL = this.node(ctx.createDelay(MAX_DELAY));
     this.dR = this.node(ctx.createDelay(MAX_DELAY));
-    this.fb = this.node(ctx.createGain());
+    this.fbLR = this.node(ctx.createGain());
+    this.fbRL = this.node(ctx.createGain());
     const merge = this.node(ctx.createChannelMerger(2));
     this.gLL = this.node(ctx.createGain()); this.gLR = this.node(ctx.createGain());
     this.gRL = this.node(ctx.createGain()); this.gRR = this.node(ctx.createGain());
-    this.input.connect(mono).connect(this.dL).connect(this.dR).connect(this.fb).connect(this.dL);
+    this.input.connect(mono).connect(this.dL).connect(this.fbLR).connect(this.dR).connect(this.fbRL).connect(this.dL);
     this.dL.connect(this.gLL).connect(merge, 0, 0);
     this.dL.connect(this.gLR).connect(merge, 0, 1);
     this.dR.connect(this.gRL).connect(merge, 0, 0);
@@ -116,15 +122,16 @@ export class PingPongFx extends BaseFx {
 
   get tailSec(): number {
     const fb = Math.min(0.95, this.p.feedback);
-    const t = 2 * beatTime(this.spb, this.beats, 0.001, MAX_DELAY);
-    return fb <= 0.001 ? t : Math.min(30, t * (1 + Math.log(0.001) / Math.log(fb)));
+    const t = beatTime(this.spb, this.beats, 0.001, MAX_DELAY);
+    return fb <= 0.001 ? 2 * t : Math.min(30, t * (1 + Math.log(0.001) / Math.log(fb)));
   }
 
   protected update(): void {
     const t = beatTime(this.spb, this.beats, 0.001, MAX_DELAY);
     this.set(this.dL.delayTime, t, 0.05);
     this.set(this.dR.delayTime, t, 0.05);
-    this.set(this.fb.gain, this.p.feedback);
+    this.set(this.fbLR.gain, this.p.feedback);
+    this.set(this.fbRL.gain, this.p.feedback);
     const w = this.p.width;
     this.set(this.gLL.gain, 0.5 + w / 2); this.set(this.gLR.gain, 0.5 - w / 2);
     this.set(this.gRL.gain, 0.5 - w / 2); this.set(this.gRR.gain, 0.5 + w / 2);
@@ -200,30 +207,48 @@ export class ReverbFx extends BaseFx {
   }
 }
 
-/** Short modulated delay with feedback, LFO period = beats × beat length. Wet = dry + modulated copy (the flanged sound). */
+/**
+ * Stereo flanger: per channel a short modulated delay with feedback; LFO
+ * period = beats × beat length. The delay sweeps from FLANGE_MIN up to
+ * FLANGE_MIN + FLANGE_RANGE × depth (0.3 .. 7.3 ms at depth 1), so the comb
+ * notches travel through bass and mids (the "jet"). The right channel's sweep
+ * runs in anti-phase to the left (classic stereo flange width).
+ * Wet = dry + modulated copy (the flanged sound).
+ */
+const FLANGE_MIN = 0.0003;
+const FLANGE_RANGE = 0.007;
 export class FlangerFx extends BaseFx {
-  private readonly delay: DelayNode;
-  private readonly fb: GainNode;
+  private readonly delays: DelayNode[] = [];
+  private readonly fbs: GainNode[] = [];
+  private readonly depths: GainNode[] = [];
   private readonly lfo: OscillatorNode;
-  private readonly lfoDepth: GainNode;
 
   constructor(ctx: BaseAudioContext) {
     super(ctx, 'flanger');
-    const sum = this.node(ctx.createGain());
-    this.delay = this.node(ctx.createDelay(0.02));
-    this.delay.delayTime.value = 0.003;
-    this.fb = this.node(ctx.createGain());
+    const st = this.node(ctx.createGain()); // up-mix mono sources so both sides flange
+    st.channelCount = 2; st.channelCountMode = 'explicit'; st.channelInterpretation = 'speakers';
+    const split = this.node(ctx.createChannelSplitter(2));
+    const merge = this.node(ctx.createChannelMerger(2));
     this.lfo = this.node(ctx.createOscillator());
     this.lfo.type = 'triangle';
-    this.lfoDepth = this.node(ctx.createGain());
     const mix = this.node(ctx.createGain());
     mix.gain.value = 0.5;
-    this.input.connect(sum).connect(this.delay);
-    this.delay.connect(this.fb).connect(sum);
-    this.input.connect(mix);
-    this.delay.connect(mix);
+    this.input.connect(st).connect(split);
+    for (let c = 0; c < 2; c++) {
+      const sum = this.node(ctx.createGain());
+      const d = this.node(ctx.createDelay(0.02));
+      d.delayTime.value = FLANGE_MIN;
+      const fb = this.node(ctx.createGain());
+      const depth = this.node(ctx.createGain());
+      split.connect(sum, c).connect(d);
+      d.connect(fb).connect(sum);
+      d.connect(merge, 0, c);
+      this.lfo.connect(depth).connect(d.delayTime);
+      this.delays.push(d); this.fbs.push(fb); this.depths.push(depth);
+    }
+    st.connect(mix);
+    merge.connect(mix);
     mix.connect(this.output);
-    this.lfo.connect(this.lfoDepth).connect(this.delay.delayTime);
     this.source(this.lfo);
     this.update();
   }
@@ -231,44 +256,60 @@ export class FlangerFx extends BaseFx {
   get tailSec(): number { return 0.1; }
 
   protected update(): void {
+    const half = 0.5 * FLANGE_RANGE * this.p.depth; // triangle LFO is ±1
     this.set(this.lfo.frequency, 1 / beatTime(this.spb, this.beats, 0.05, 64), 0.05);
-    this.set(this.lfoDepth.gain, 0.0025 * this.p.depth);
-    this.set(this.fb.gain, this.p.feedback);
+    for (let c = 0; c < 2; c++) {
+      this.set(this.delays[c].delayTime, FLANGE_MIN + half);
+      this.set(this.depths[c].gain, c === 0 ? half : -half);
+      this.set(this.fbs[c].gain, this.p.feedback);
+    }
   }
 }
 
-/** 6-stage all-pass phaser with feedback; LFO period = beats × beat length. */
+/**
+ * Stereo 6-stage all-pass phaser with feedback; LFO period = beats × beat
+ * length. The notches sweep exponentially (LFO → biquad detune) around
+ * PHASE_CENTER: ±2 octaves at depth 1 (200 Hz .. 3.2 kHz), ±1.4 octaves at the
+ * default 0.7. The right channel sweeps in anti-phase to the left (stereo swirl).
+ */
+const PHASE_CENTER = 800;
 export class PhaserFx extends BaseFx {
-  private readonly stages: BiquadFilterNode[] = [];
-  private readonly fb: GainNode;
+  private readonly fbs: GainNode[] = [];
+  private readonly depths: GainNode[] = [];
   private readonly lfo: OscillatorNode;
-  private readonly lfoDepth: GainNode;
 
   constructor(ctx: BaseAudioContext) {
     super(ctx, 'phaser');
-    const sum = this.node(ctx.createGain());
-    this.fb = this.node(ctx.createGain());
+    const st = this.node(ctx.createGain()); // up-mix mono sources so both sides phase
+    st.channelCount = 2; st.channelCountMode = 'explicit'; st.channelInterpretation = 'speakers';
+    const split = this.node(ctx.createChannelSplitter(2));
+    const merge = this.node(ctx.createChannelMerger(2));
     this.lfo = this.node(ctx.createOscillator());
     this.lfo.type = 'sine';
-    this.lfoDepth = this.node(ctx.createGain());
-    let prev: AudioNode = sum;
-    for (let i = 0; i < 6; i++) {
-      const ap = this.node(ctx.createBiquadFilter());
-      ap.type = 'allpass';
-      ap.Q.value = 0.5;
-      ap.frequency.value = 900;
-      prev.connect(ap);
-      prev = ap;
-      this.stages.push(ap);
-    }
-    this.lfo.connect(this.lfoDepth);
-    for (const ap of this.stages) this.lfoDepth.connect(ap.frequency);
     const mix = this.node(ctx.createGain());
     mix.gain.value = 0.5;
-    this.input.connect(sum);
-    prev.connect(this.fb).connect(sum);
-    this.input.connect(mix);
-    prev.connect(mix);
+    this.input.connect(st).connect(split);
+    for (let c = 0; c < 2; c++) {
+      const sum = this.node(ctx.createGain());
+      const fb = this.node(ctx.createGain());
+      const depth = this.node(ctx.createGain());
+      split.connect(sum, c);
+      this.lfo.connect(depth);
+      let prev: AudioNode = sum;
+      for (let i = 0; i < 6; i++) {
+        const ap = this.node(ctx.createBiquadFilter());
+        ap.type = 'allpass';
+        ap.Q.value = 0.5;
+        ap.frequency.value = PHASE_CENTER;
+        depth.connect(ap.detune);
+        prev = prev.connect(ap);
+      }
+      prev.connect(fb).connect(sum);
+      prev.connect(merge, 0, c);
+      this.fbs.push(fb); this.depths.push(depth);
+    }
+    st.connect(mix);
+    merge.connect(mix);
     mix.connect(this.output);
     this.source(this.lfo);
     this.update();
@@ -277,9 +318,12 @@ export class PhaserFx extends BaseFx {
   get tailSec(): number { return 0.05; }
 
   protected update(): void {
+    const cents = 2400 * this.p.depth;
     this.set(this.lfo.frequency, 1 / beatTime(this.spb, this.beats, 0.05, 64), 0.05);
-    this.set(this.lfoDepth.gain, 800 * this.p.depth);
-    this.set(this.fb.gain, this.p.feedback);
+    for (let c = 0; c < 2; c++) {
+      this.set(this.depths[c].gain, c === 0 ? cents : -cents);
+      this.set(this.fbs[c].gain, this.p.feedback);
+    }
   }
 }
 

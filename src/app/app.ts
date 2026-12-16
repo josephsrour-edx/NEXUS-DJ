@@ -15,6 +15,7 @@ import { DEFAULT_UI } from '../ui';
 import { KeyboardManager } from './keyboard';
 import { Pads, DEFAULT_CUSTOM_PADS } from './pads';
 import { TrackLoader } from './loader';
+import { resumableAnalysis } from './resume';
 
 export function detectCapabilities(): Capabilities {
   const g = globalThis as any;
@@ -121,6 +122,11 @@ export function createApp(): App {
         for (const id of e.ids) { const t = await library.getTrack(id); if (t && t.analysisStatus === 'none' && !t.missing) fresh.push(id); }
         if (fresh.length) loader.analyze(fresh);
       });
+
+      // Resume background analysis interrupted by a crash/reload: the library resets transient
+      // 'queued'/'running' statuses to 'none' on open, so anything not analysed (and present) is re-queued.
+      const pendingAnalysis = await resumableAnalysis(library).catch(() => [] as TrackId[]);
+      if (pendingAnalysis.length) loader.analyze(pendingAnalysis);
 
       window.addEventListener('beforeunload', () => { library.setSetting('ui', ui).catch(() => {}); });
     },

@@ -127,3 +127,13 @@ describe('Recorder (IndexedDB-backed)', () => {
     await expect(rec.start({ format: 'wav16' })).rejects.toThrow();
   });
 });
+
+describe('recorder file names', () => {
+  it('appends the format extension when missing', async () => {
+    const { withExtension } = await import('../../../src/audio/recorder');
+    expect(withExtension('qa-wav16', 'wav16')).toBe('qa-wav16.wav');
+    expect(withExtension('set.WAV', 'wav24')).toBe('set.WAV');
+    expect(withExtension('mix', 'mp3')).toBe('mix.mp3');
+    expect(withExtension('mix.wav', 'mp3')).toBe('mix.wav.mp3');
+  });
+});

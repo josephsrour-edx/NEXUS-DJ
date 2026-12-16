@@ -307,3 +307,47 @@ describe('PlayerCore', () => {
     expect(c.pos).toBe(15 * SR);
   });
 });
+
+describe('output gate and seam sharpness (integration fix round)', () => {
+  const quad = (sec: number) => {
+    const n = Math.round(sec * SR); const L = new Float32Array(n); const R = new Float32Array(n);
+    for (let i = 0; i < n; i++) { L[i] = 0.5 * Math.sin((2 * Math.PI * 20.5 * i) / SR); R[i] = 0.5 * Math.cos((2 * Math.PI * 20.5 * i) / SR); }
+    return { L, R, n };
+  };
+  const block = (c: PlayerCore, frames: number) => {
+    const L = new Float32Array(frames); const R = new Float32Array(frames); const bL = new Float32Array(B); const bR = new Float32Array(B);
+    for (let o = 0; o < frames; o += B) { c.process(bL, bR, B); L.set(bL.subarray(0, Math.min(B, frames - o)), o); R.set(bR.subarray(0, Math.min(B, frames - o)), o); }
+    return { L, R };
+  };
+
+  it('a paused deck outputs silence (no DC from the sample under the playhead)', () => {
+    const q = quad(30); const c = new PlayerCore(SR); c.load(q.L, q.R, q.n, SR, 10.003);
+    const out = block(c, 1024);
+    expect(Math.max(...out.L.map(Math.abs), ...out.R.map(Math.abs))).toBe(0);
+  });
+
+  it('pause fades to silence within ~3 ms, play starts at full level on the exact frame', () => {
+    const q = quad(30); const c = new PlayerCore(SR); c.load(q.L, q.R, q.n, SR, 10);
+    c.setPlaying(true); block(c, 512); c.setPlaying(false);
+    const tail = block(c, 512);
+    expect(Math.abs(tail.L[Math.round(0.0035 * SR)])).toBe(0);
+    c.seek(13.2104); c.setPlaying(true);
+    const on = block(c, 128);
+    const f0 = 13.2104 * SR; const i0 = Math.floor(f0);
+    expect(Math.hypot(on.L[0], on.R[0])).toBeCloseTo(0.5, 2);
+    const ph = Math.atan2(on.L[0], on.R[0]); const exp = (2 * Math.PI * 20.5 * f0) / SR;
+    let d = ph - exp; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+    expect(Math.abs((d / (2 * Math.PI * 20.5)) * SR)).toBeLessThan(0.05 + (f0 - i0));
+  });
+
+  it('loop wrap seam: the full phase jump happens within the 4-frame de-click fade', () => {
+    const q = quad(30); const c = new PlayerCore(SR); c.load(q.L, q.R, q.n, SR, 20);
+    c.setLoop(20, 20.5, true); c.setPlaying(true);
+    const out = block(c, Math.round(0.6 * SR));
+    const w = (2 * Math.PI * 20.5) / SR; const wrap = Math.round(0.5 * SR);
+    const phase = (i: number) => Math.atan2(out.L[i], out.R[i]);
+    let d = phase(wrap + 8) - phase(wrap - 8) - 16 * w; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+    let exp = -2 * Math.PI * 20.5 * 0.5; exp -= 2 * Math.PI * Math.round(exp / (2 * Math.PI));
+    expect(d).toBeCloseTo(exp, 3);
+  });
+});

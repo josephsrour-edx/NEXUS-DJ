@@ -64,8 +64,12 @@ export class PlayerCore implements StretchSource {
   loopOn = false;
   loopIn = 0;
   loopOut = 0;
-  /** Cross-fade length at loop wrap (frames). 0 = hard, bit-exact wrap. */
-  loopXfade = 32;
+  /**
+   * Cross-fade length at loop wrap (frames). 0 = hard, bit-exact wrap. Kept to 4 frames (< 0.1 ms):
+   * enough to round off the step at a seam, short enough that the seam stays sharp (sample-accurate
+   * in the output — a long linear fade smears the discontinuity across the wrap point).
+   */
+  loopXfade = 4;
   seekXfade = 128;
 
   slipEnabled = false;
@@ -86,6 +90,13 @@ export class PlayerCore implements StretchSource {
 
   private blend = 0;
   private readonly blendStep: number;
+  /**
+   * Output gate: 1 while the playhead moves, ramps to 0 over ~3 ms once it is stationary,
+   * so a paused / held deck outputs silence instead of the DC value of the sample under the
+   * playhead. Opens instantly (no fade-in) so starts are sample-exact.
+   */
+  private gate = 0;
+  private readonly gateStep: number;
   readonly stretcher: WsolaStretcher;
 
   endedCount = 0;
@@ -96,6 +107,7 @@ export class PlayerCore implements StretchSource {
     this.outRate = outRate;
     this.stretcher = new WsolaStretcher(outRate);
     this.blendStep = 1 / Math.round(outRate * 0.006);
+    this.gateStep = 1 / Math.round(outRate * 0.003);
     this.setStartTime(0);
     this.setStopTime(0);
   }
@@ -414,6 +426,9 @@ export class PlayerCore implements StretchSource {
         r += this.stretcher.outR * b;
         stretchAudible = true;
       }
+      if (v !== 0 || this.xfRemain > 0) this.gate = 1;
+      else if (this.gate > 0) { this.gate -= this.gateStep; if (this.gate < 0) this.gate = 0; }
+      if (this.gate < 1) { l *= this.gate; r *= this.gate; }
       outL[i] = l;
       outR[i] = r;
       const al = l < 0 ? -l : l;

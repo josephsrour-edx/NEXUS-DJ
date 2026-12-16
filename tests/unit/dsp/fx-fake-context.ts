@@ -31,7 +31,7 @@ export function makeFakeContext() {
     audioWorklet: { modules: [] as string[], addModule(u: string) { this.modules.push(u); return Promise.resolve(); } },
     createGain: () => Object.assign(new FakeNode(), { gain: P(1) }),
     createDelay: (max = 1) => Object.assign(new FakeNode(), { delayTime: P(0), max }),
-    createBiquadFilter: () => Object.assign(new FakeNode(), { type: 'lowpass', frequency: P(350), Q: P(1), gain: P(0) }),
+    createBiquadFilter: () => Object.assign(new FakeNode(), { type: 'lowpass', frequency: P(350), Q: P(1), gain: P(0), detune: P(0) }),
     createOscillator: () => Object.assign(new Src(), { type: 'sine', frequency: P(440) }),
     createBufferSource: () => Object.assign(new Src(), { buffer: null, loop: false }),
     createChannelSplitter: () => new FakeNode(),

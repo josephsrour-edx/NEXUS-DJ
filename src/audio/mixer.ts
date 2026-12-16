@@ -174,7 +174,8 @@ export class Mixer implements IMixer {
       return c;
     });
 
-    // meters
+    // meters — channel meters are PRE-fader (post trim/EQ/filter/pre-fader FX), like DJM/DDJ channel level
+    // indicators: you can set gain with the fader down or while cueing. See docs/audio/MIXER.md.
     const meter = this.meters.attach(ctx);
     this.cn.forEach((c, k) => c.pre.output.connect(meter, 0, k));
     mn.masterVol.connect(meter, 0, M_MASTER);
@@ -234,8 +235,8 @@ export class Mixer implements IMixer {
     if (!c) return;
     const s = this.ch[ch];
     this.set(c.trim.gain, dbToGain(s.trim), instant);
-    c.eq.set(s.eqLow, s.eqMid, s.eqHigh, { low: s.killLow, mid: s.killMid, high: s.killHigh });
-    c.filter.set(s.filter, s.filterResonance);
+    c.eq.set(s.eqLow, s.eqMid, s.eqHigh, { low: s.killLow, mid: s.killMid, high: s.killHigh }, instant);
+    c.filter.set(s.filter, s.filterResonance, instant);
     this.set(c.pfl.gain, s.cue ? 1 : 0, instant);
     this.set(c.fader.gain, faderTaper(s.fader), instant);
   }

@@ -41,7 +41,7 @@ Stage A is the Web Audio API with AudioWorklet (Chrome or Edge recommended). Eac
 - MP3 recording supports only sample rates of 48 kHz and below (LAME limit). Recording at 88.2/96 kHz gives a clear error, and WAV must be used instead.
 
 ## 8. Recording storage
-- Chunks of about 1 MB or 2 s go to the IndexedDB database `nexus-dj-recorder`. At most about 2 s of audio is lost in a crash. `listRecoverable()`/`recover()` rebuild a valid WAV header (a torn trailing frame is dropped). `recover()` deletes the stored chunks after building the Blob, so the app should save the Blob right away.
+- Chunks of about 1 MB or 0.5 s go to the IndexedDB database `nexus-dj-recorder` (from the main thread; the capture worklet only writes a pre-allocated ring). A `pagehide` handler also flushes pending audio on reload/close. At most about 0.5–1 s of audio is lost in a crash (the last write may still be in flight when the page dies). `listRecoverable()`/`recover()` rebuild a valid WAV header (a torn trailing frame is dropped). `recover()` deletes the stored chunks after building the Blob, so the app should save the Blob right away.
 - WAV is limited to 4 GB (RIFF). That is about 3.4 h at 24-bit/44.1 kHz and 2.6 h at 32f/48 kHz. RF64 is not implemented yet.
 - `remainingSec` comes from `navigator.storage.estimate()`. That estimate is a quota (often a share of the free disk space), not the actual free space. Ask for `navigator.storage.persist()` (app) to avoid eviction.
 

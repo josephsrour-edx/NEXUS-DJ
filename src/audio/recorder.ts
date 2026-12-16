@@ -22,12 +22,19 @@ export interface RecorderOptions {
 }
 
 const FLUSH_BYTES = 1 << 20; // write to IndexedDB every ~1 MB
-const FLUSH_MS = 2000; // …or every 2 s
+const FLUSH_MS = 500; // …or every 0.5 s (bounds the audio lost in a crash; runs on the main thread, not the audio thread)
 
 const mime = (f: RecordFormat) => (f === 'mp3' ? 'audio/mpeg' : 'audio/wav');
 const ext = (f: RecordFormat) => (f === 'mp3' ? 'mp3' : 'wav');
 const bytesPerSec = (f: RecordFormat, sr: number, kbps: number) =>
   f === 'mp3' ? (kbps * 1000) / 8 : sr * 2 * (f === 'wav16' ? 2 : f === 'wav24' ? 3 : 4);
+
+/** Ensure the file name ends with the format's extension (`qa-wav16` → `qa-wav16.wav`). */
+export function withExtension(name: string, f: RecordFormat): string {
+  const e = ext(f);
+  const n = name.trim() || defaultName(f);
+  return n.toLowerCase().endsWith(`.${e}`) ? n : `${n}.${e}`;
+}
 
 function defaultName(f: RecordFormat): string {
   const d = new Date();
@@ -75,7 +82,7 @@ export class Recorder implements IRecorder {
     this.sampleRate = sr;
     const format = opts.format;
     const kbps = opts.mp3Bitrate ?? 320;
-    const fileName = opts.fileName ?? defaultName(format);
+    const fileName = opts.fileName ? withExtension(opts.fileName, format) : defaultName(format);
     this.st = { ...this.st, recording: true, paused: false, elapsedSec: 0, bytes: 0, format, mp3Bitrate: kbps, fileName, error: null };
     this.frames = 0;
     this.chunkIndex = 0;
@@ -95,6 +102,7 @@ export class Recorder implements IRecorder {
     this.host.startTap(opts.source ?? 'master', (L, R, n) => this.onBlock(L, R, n));
     void this.updateEstimate();
     this.estimateTimer = setInterval(() => void this.updateEstimate(), 5000);
+    globalThis.addEventListener?.('pagehide', this.onPageHide);
     this.changed(true);
   }
 
@@ -138,6 +146,8 @@ export class Recorder implements IRecorder {
     this.changed();
   }
   private clipAt = -10;
+  /** Page is going away (reload / close): push what we have to IndexedDB right now. */
+  private onPageHide = (): void => { if (this.st.recording) this.flush(); };
 
   private addBytes(b: Uint8Array): void {
     this.pending.push(b);
@@ -181,6 +191,7 @@ export class Recorder implements IRecorder {
     await this.writeQueue;
     if (this.estimateTimer) clearInterval(this.estimateTimer);
     this.estimateTimer = null;
+    globalThis.removeEventListener?.('pagehide', this.onPageHide);
     const s = this.session;
     this.session = null;
     let parts: BlobPart[];
@@ -242,6 +253,7 @@ export class Recorder implements IRecorder {
     if (newRate !== this.sampleRate) {
       this.st.error = 'Sample rate changed: recording was stopped and kept as recoverable';
       this.st.recording = false;
+      globalThis.removeEventListener?.('pagehide', this.onPageHide);
       this.flush();
       await this.writeQueue;
       this.session = null;

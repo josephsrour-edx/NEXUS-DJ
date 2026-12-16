@@ -9,10 +9,10 @@ const p = (id: string, label: string, min: number, max: number, def: number, uni
  */
 export const FX_DESCRIPTORS: FxDescriptor[] = [
   { type: 'echo', label: 'Echo', beatSynced: true, params: [p('feedback', 'Feedback', 0, 1, 0.5), p('tone', 'Tone', 0, 1, 0.6)] },
-  { type: 'delay', label: 'Delay', beatSynced: true, params: [p('feedback', 'Feedback', 0, 0.95, 0.3), p('spread', 'Spread', 0, 1, 0)] },
-  { type: 'pingpong', label: 'Ping Pong', beatSynced: true, params: [p('feedback', 'Feedback', 0, 0.95, 0.55), p('width', 'Width', 0, 1, 1)] },
+  { type: 'delay', label: 'Delay', beatSynced: true, params: [p('feedback', 'Feedback', 0, 0.95, 0.4), p('spread', 'Spread', 0, 1, 0.25)] },
+  { type: 'pingpong', label: 'Ping Pong', beatSynced: true, params: [p('feedback', 'Feedback', 0, 0.95, 0.45), p('width', 'Width', 0, 1, 1)] },
   { type: 'reverb', label: 'Reverb', beatSynced: false, params: [p('size', 'Size', 0, 1, 0.5), p('damping', 'Damping', 0, 1, 0.4), p('predelay', 'Pre-delay', 0, 100, 10, 'ms')] },
-  { type: 'flanger', label: 'Flanger', beatSynced: true, params: [p('depth', 'Depth', 0, 1, 0.7), p('feedback', 'Feedback', -0.95, 0.95, 0.6)] },
+  { type: 'flanger', label: 'Flanger', beatSynced: true, params: [p('depth', 'Depth', 0, 1, 0.7), p('feedback', 'Feedback', -0.95, 0.95, 0.8)] },
   { type: 'phaser', label: 'Phaser', beatSynced: true, params: [p('depth', 'Depth', 0, 1, 0.7), p('feedback', 'Feedback', 0, 0.9, 0.5)] },
   { type: 'chorus', label: 'Chorus', beatSynced: false, params: [p('depth', 'Depth', 0, 1, 0.5), p('rate', 'Rate', 0.05, 5, 0.8, 'Hz')] },
   { type: 'hpf', label: 'High-pass', beatSynced: false, params: [p('cutoff', 'Cutoff', 0, 1, 0.3), p('resonance', 'Resonance', 0, 1, 0.2)] },

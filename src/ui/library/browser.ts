@@ -18,7 +18,7 @@ export class Browser {
   readonly table: TrackTable;
   readonly tree: LibraryTree;
   private sel: TreeSel = { kind: 'collection' };
-  private search = h('input', { class: 'nx-input search', attrs: { type: 'search', placeholder: 'Search title, artist, album, genre…', 'aria-label': 'Search library' } });
+  private search = h('input', { class: 'nx-input search', attrs: { type: 'search', placeholder: 'Search title, artist, album, genre, file…', 'aria-label': 'Search library' } });
   private caption = h('span', { class: 'br-caption' });
   private progress = h('span', { class: 'br-progress' });
   private banner = h('div', { class: 'br-banner' });

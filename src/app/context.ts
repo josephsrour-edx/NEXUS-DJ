@@ -1,7 +1,8 @@
 import type {
   DeckId, IAnalyzer, IAudioEngine, IControlRegistry, IControllerManager, ILibrary,
-  KeyBinding, TrackId, UiSettings, AnalysisProgress,
+  KeyBinding, TrackId, UiSettings, AnalysisProgress, StemDeckState, StemName,
 } from '../core/types';
+import type { StemBackend, StemSettings } from '../stems';
 import type { Emitter } from '../core/emitter';
 
 /** App-level events (integration layer). */
@@ -14,7 +15,28 @@ export type AppEvents = {
   'ui-settings': [s: UiSettings];
   'toast': [msg: string, level: 'info' | 'warn' | 'error'];
   'browser-selection': [trackIds: TrackId[]];
+  /** Stem status / mix changed on a deck (null = settings or cache changed). */
+  'stems': [deck: DeckId | null];
 };
+
+/** AI stem separation (vocals / drums / bass / melody) for the decks. */
+export interface IStems {
+  getDeckState(d: DeckId): StemDeckState;
+  separateDeck(d: DeckId): void;
+  /** Separate library tracks in the background. */
+  prepare(trackIds: TrackId[]): void;
+  setMute(d: DeckId, stem: StemName, muted: boolean): void;
+  toggleMute(d: DeckId, stem: StemName): void;
+  setGain(d: DeckId, stem: StemName, gain: number): void;
+  toggleAcapella(d: DeckId): void;
+  toggleInstrumental(d: DeckId): void;
+  getSettings(): StemSettings;
+  setSettings(patch: Partial<StemSettings>): Promise<void>;
+  modelAvailable(): Promise<boolean>;
+  backend(): StemBackend | null;
+  usage(): Promise<{ tracks: number; bytes: number }>;
+  clearCache(): Promise<void>;
+}
 
 export interface IKeyboardManager {
   getBindings(): KeyBinding[];
@@ -51,6 +73,8 @@ export interface AppContext {
   setBrowserSelection(ids: TrackId[]): void;
   /** Capability report (browser limitations surfaced in UI) */
   capabilities: Capabilities;
+  /** Stem separation (absent in builds without it). */
+  stems?: IStems;
 }
 
 export interface Capabilities {

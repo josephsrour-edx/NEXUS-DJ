@@ -16,6 +16,7 @@ import { KeyboardManager } from './keyboard';
 import { Pads, DEFAULT_CUSTOM_PADS } from './pads';
 import { TrackLoader } from './loader';
 import { resumableAnalysis } from './resume';
+import { StemsController } from './stems';
 
 export function detectCapabilities(): Capabilities {
   const g = globalThis as any;
@@ -35,6 +36,7 @@ export function detectCapabilities(): Capabilities {
 
 export interface App extends AppContext {
   pads: Pads;
+  stems: StemsController;
   loader: TrackLoader;
   start(): Promise<void>;
   getPadInfo(deck: DeckId, pad: number): ReturnType<Pads['info']>;
@@ -51,6 +53,8 @@ export function createApp(): App {
   const keyboard = new KeyboardManager(controls, library);
   const loader = new TrackLoader(engine, library, analyzer, events);
   const capabilities = detectCapabilities();
+  const stems = new StemsController(engine, library, events, (id) => loader.decode(id));
+  loader.onDeckLoaded = (d, id, rate, len) => stems.onTrackLoaded(d, id, rate, len);
 
   let ui: UiSettings = { ...DEFAULT_UI };
   let uiSaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -68,7 +72,7 @@ export function createApp(): App {
   const unregister: (() => void)[] = [];
 
   const app: App = {
-    engine, library, analyzer, controllers, controls, keyboard, events, capabilities, pads, loader,
+    engine, library, analyzer, controllers, controls, keyboard, events, capabilities, pads, loader, stems,
     loadTrack: (d, id) => loader.loadTrack(d, id),
     loadSample: (slot, id) => loader.loadSample(slot, id),
     analyze: (ids, force) => loader.analyze(ids, force),
@@ -96,6 +100,8 @@ export function createApp(): App {
         },
         onError: (e) => events.emit('toast', String((e as Error)?.message ?? e), 'error'),
       }));
+      await stems.init().catch((e) => console.warn('[app] stems settings', e));
+      unregister.push(stems.registerControls(controls));
       for (const d of DECK_IDS) {
         unregister.push(controls.register(button(`deck.${d + 1}.load`, `Deck ${d + 1} load selected track`, 'deck', () => {
           const id = selection[0];
@@ -135,6 +141,7 @@ export function createApp(): App {
       keyboard.detach();
       for (const u of unregister) u();
       pads.destroy();
+      stems.dispose();
       controllers.dispose();
       analyzer.dispose();
       await engine.dispose();

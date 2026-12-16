@@ -278,11 +278,13 @@ export type DeckCommandMethod =
   | 'setStartTime' | 'setPitchFader' | 'setTempoRange' | 'pitchBend' | 'setKeyLock' | 'setKeyShift' | 'setBpm' | 'setSync'
   | 'setMaster' | 'setQuantize' | 'beatJump' | 'setJogMode' | 'jogTouch' | 'jogTurn' | 'jogSearch' | 'hotCue'
   | 'deleteHotCue' | 'jumpToCue' | 'deleteCue' | 'loopIn' | 'loopOut' | 'reloop' | 'exitLoop' | 'autoLoop' | 'loopHalve'
-  | 'loopDouble' | 'loopMove' | 'loopRoll' | 'setSlip' | 'setCensor';
+  | 'loopDouble' | 'loopMove' | 'loopRoll' | 'setSlip' | 'setCensor' | 'setStemGain' | 'setStemMute';
 /** IDeck methods that return a value → request/response. */
 export type DeckRequestMethod = 'addMemoryCue' | 'saveLoop';
 /** Members served from the renderer mirror or by dedicated messages. */
-export type DeckLocalMember = 'id' | 'getState' | 'getBeatGrid' | 'getWaveform' | 'getCues' | 'on' | 'load' | 'setAnalysis' | 'setBeatGrid';
+/** setStems: stems (like PCM in `load`) travel by a dedicated shared-memory message, not JSON. */
+export type DeckLocalMember = 'id' | 'getState' | 'getBeatGrid' | 'getWaveform' | 'getCues' | 'on' | 'load' | 'setAnalysis' | 'setBeatGrid'
+  | 'setStems' | 'hasStems' | 'getStemMix';
 
 type ArgsOf<T, K extends keyof T> = T[K] extends (...a: infer A) => unknown ? A : never;
 export type DeckCommandCall = { [K in DeckCommandMethod]: { deck: DeckId; method: K; args: ArgsOf<IDeck, K> } }[DeckCommandMethod];

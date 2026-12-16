@@ -10,6 +10,7 @@ import { formatBeats, formatBpm, formatKey, formatRatePct, formatRemaining, form
 import { jogWheel, phaseMeter } from './jog';
 import { padSection } from './pads';
 import { openGridEditor } from '../gridedit/grid-editor';
+import { stemStrip } from './stems';
 
 /** Optional extra state fields the engine may publish (see INTERFACE_REQUESTS). */
 type DeckStateExt = DeckState & { beatJumpBeats?: number; loopSizeBeats?: number };
@@ -132,7 +133,7 @@ export function deckPanel(u: Ui, scope: Scope, deck: DeckId, variant: DeckVarian
   // ───── assemble ─────
   const phase = phaseMeter(u, scope, deck);
   const body = h('div', { class: 'deck-body' });
-  const controls = h('div', { class: 'deck-controls' }, perfRow, keyRow, loopRow, jumpRow);
+  const controls = h('div', { class: 'deck-controls' }, perfRow, stemStrip(u, scope, deck), keyRow, loopRow, jumpRow);
   if (variant === 'full') {
     body.append(h('div', { class: 'deck-jogcol' }, jogWheel(u, scope, deck), transport), controls, tempoCol);
   } else {

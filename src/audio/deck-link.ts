@@ -3,7 +3,7 @@
  * buffers (shared or transferred), and reads the published transport state
  * (SharedArrayBuffer seqlock, or posted snapshots).
  */
-import type { PcmData } from '../core/types';
+import type { PcmData, StemPcm } from '../core/types';
 import { S, type DeckCommand, type DeckReply } from './dsp/protocol';
 
 export interface OwnedPcm { L: Float32Array; R: Float32Array; length: number; sampleRate: number; shared: boolean }
@@ -31,6 +31,22 @@ export function adoptPcm(pcm: PcmData): OwnedPcm {
     return { L, R, length: pcm.length, sampleRate: pcm.sampleRate, shared: true };
   }
   return { L: src0, R: src1, length: pcm.length, sampleRate: pcm.sampleRate, shared: false };
+}
+
+/**
+ * Keep stems in SharedArrayBuffers when cross-origin isolated (zero-copy to the worklet and they
+ * survive audio-context rebuilds). Otherwise they are posted as copies so the main thread keeps
+ * its own for re-sends.
+ */
+export function adoptStems(st: StemPcm): StemPcm {
+  if (!sabAvailable()) return st;
+  const share = (a: Int16Array) => {
+    if (a.buffer instanceof SharedArrayBuffer) return a;
+    const s = new Int16Array(new SharedArrayBuffer(a.length * 2));
+    s.set(a);
+    return s;
+  };
+  return { ...st, L: st.L.map(share), R: st.R.map(share) };
 }
 
 export class DeckLink {
@@ -94,6 +110,10 @@ export class DeckLink {
       if (pcm.R.buffer !== pcm.L.buffer) transfer.push(pcm.R.buffer as ArrayBuffer);
     }
     this.send({ t: 'load', L: pcm.L, R: pcm.R, length: pcm.length, sampleRate: pcm.sampleRate, posSec }, transfer);
+  }
+
+  sendStems(stems: StemPcm): void {
+    this.send({ t: 'stems', stems }); // structured clone: shared buffers are shared, others copied
   }
 
   private onReply(m: DeckReply): void {

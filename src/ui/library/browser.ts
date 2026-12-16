@@ -195,6 +195,7 @@ export class Browser {
       { label: 'Load to sampler', disabled: !first, submenu: this.u.app.engine.sampler.getSlots().map((s, i) => ({ label: `Slot ${i + 1}${s.loaded ? ` · ${s.name ?? ''}` : ' (empty)'}`, action: () => this.loadSelectedToSampler(i) })) },
       { separator: true, label: '' },
       { label: `Analyse${ids.length > 1 ? ` ${ids.length} tracks` : ''}`, action: () => { this.u.app.analyze(ids, true); this.u.toast(`Queued ${ids.length} track(s) for analysis`, 'info'); } },
+      ...(this.u.app.stems ? [{ label: `Prepare stems${ids.length > 1 ? ` (${ids.length} tracks)` : ''}`, action: () => { this.u.app.stems!.prepare(ids); this.u.toast(`Separating stems for ${ids.length} track(s) in the background`, 'info'); } }] : []),
       { label: 'Add to playlist', disabled: !playlists.length, submenu: playlists.map((p) => ({ label: p.name, action: () => { void this.u.guard('Add to playlist', () => lib.addToPlaylist(p.id, ids)); } })) },
       inPlaylist ? { label: `Remove from "${inPlaylist.name}"`, action: () => { void this.u.guard('Remove from playlist', () => lib.removeFromPlaylist(inPlaylist.id, ids)); } } : { label: '', separator: true },
       { label: 'Edit metadata…', disabled: !recs.length, action: () => editMetadata(this.u, recs) },

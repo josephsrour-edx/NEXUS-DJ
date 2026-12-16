@@ -55,6 +55,12 @@ export class TrackLoader {
     });
   }
 
+  /** Optional hook: a track is now on a deck (stems use it). */
+  onDeckLoaded: ((d: DeckId, trackId: TrackId, sampleRate: number, length: number) => void) | null = null;
+
+  /** Decode a library track (used by background jobs that need PCM later, e.g. stems). */
+  decode(trackId: TrackId): Promise<PcmData> { return this.decodeTrack(trackId); }
+
   private async decodeTrack(trackId: TrackId): Promise<PcmData> {
     const blob = await this.library.getAudioBlob(trackId);
     return this.engine.decode(await blob.arrayBuffer());
@@ -77,8 +83,10 @@ export class TrackLoader {
       const analysisPcm = valid ? null : isolated() ? pcm : clonePcm(pcm);
       this.persisted[d] = { cues: JSON.stringify(cues), grid: valid ? JSON.stringify(valid.beatGrid) : '' };
       this.played[d] = false;
+      const { sampleRate, length } = pcm;
       await deck.load({ trackId, pcm, analysis: valid, cues });
       this.events.emit('track-loaded', d, trackId);
+      this.onDeckLoaded?.(d, trackId, sampleRate, length);
       if (analysisPcm) {
         // fast path: waveform first so the deck shows something immediately
         this.analyzer.waveform(analysisPcm).then((w) => {

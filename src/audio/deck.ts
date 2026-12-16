@@ -5,10 +5,11 @@
 import { Emitter } from '../core/emitter';
 import type {
   AnalysisResult, BeatGrid, CuePoint, DeckId, DeckLoadInfo, DeckState, IDeck, JogMode,
-  TempoRange, TrackId, WaveformData,
+  StemName, StemPcm, TempoRange, TrackId, WaveformData,
 } from '../core/types';
+import { STEM_NAMES } from '../core/types';
 import * as bg from './beatgrid';
-import { DeckLink, adoptPcm, type OwnedPcm } from './deck-link';
+import { DeckLink, adoptPcm, adoptStems, type OwnedPcm } from './deck-link';
 import { S, type DeckCommand } from './dsp/protocol';
 import { DeckCues } from './deck-cues';
 import type { SyncDeckView, SyncManager } from './sync';
@@ -23,7 +24,7 @@ export interface DeckHost {
 export const TEMPO_RANGES: TempoRange[] = [6, 10, 16, 25, 50, 100];
 const BEND_MAX = 0.04;
 
-type DeckEvents = { state: []; loaded: []; cues: []; grid: [] };
+type DeckEvents = { state: []; loaded: []; cues: []; grid: []; stems: [] };
 
 export class Deck implements IDeck, SyncDeckView {
   readonly link = new DeckLink();
@@ -57,6 +58,10 @@ export class Deck implements IDeck, SyncDeckView {
   startTimeSec = 0;
   stopTimeSec = 0;
   readonly cues: DeckCues;
+  // stems
+  private stems: StemPcm | null = null;
+  private readonly stemGains = [1, 1, 1, 1];
+  private readonly stemMuted = [false, false, false, false];
 
   constructor(readonly id: DeckId, private host: DeckHost) {
     this.cues = new DeckCues(this);
@@ -87,6 +92,7 @@ export class Deck implements IDeck, SyncDeckView {
   restore(st: { posSec: number; playing: boolean }): void {
     if (this.pcm) {
       this.link.sendPcm(this.pcm, st.posSec);
+      if (this.stems) this.link.sendStems(this.stems);
       this.cues.pushLoop();
       if (st.playing) this.send({ t: 'transport', play: true });
     } else if (this.pcmLost) {
@@ -102,6 +108,7 @@ export class Deck implements IDeck, SyncDeckView {
     this.send({ t: 'jog-mode', mode: this.jogMode });
     this.send({ t: 'start-time', sec: this.startTimeSec });
     this.send({ t: 'stop-time', sec: this.stopTimeSec });
+    this.sendStemGains();
     this.applyRate();
   }
 
@@ -207,6 +214,11 @@ export class Deck implements IDeck, SyncDeckView {
       this.analysis = info.analysis ?? null;
       this.grid = info.analysis?.beatGrid ?? null;
       this.cues.reset(info.cues ?? []);
+      // a new track starts with every stem audible
+      this.stems = null;
+      this.stemGains.fill(1);
+      this.stemMuted.fill(false);
+      this.sendStemGains();
       const start = this.analysis ? Math.max(0, this.analysis.silence.startSec) : 0;
       this.cues.cuePoint = start;
       this.wantPlay = false;
@@ -225,12 +237,14 @@ export class Deck implements IDeck, SyncDeckView {
     this.ev.emit('loaded');
     this.ev.emit('grid');
     this.ev.emit('cues');
+    this.ev.emit('stems');
     this.ev.emit('state');
   }
 
   private unloadInternal(): void {
     this.send({ t: 'unload', returnPcm: false });
     this.pcm = null;
+    this.stems = null;
     this.trackId = null;
     this.analysis = null;
     this.grid = null;
@@ -250,7 +264,45 @@ export class Deck implements IDeck, SyncDeckView {
     this.applyRate();
     this.ev.emit('cues');
     this.ev.emit('grid');
+    this.ev.emit('stems');
     this.ev.emit('state');
+  }
+
+  // ───────── stems ─────────
+  setStems(stems: StemPcm | null): void {
+    if (stems) {
+      const pcm = this.pcm;
+      if (!pcm || stems.length !== pcm.length || stems.sampleRate !== pcm.sampleRate) {
+        throw new Error('Stems do not match the track loaded on this deck');
+      }
+      this.stems = adoptStems(stems);
+      this.link.sendStems(this.stems);
+    } else {
+      this.stems = null;
+      this.send({ t: 'stems', stems: null });
+    }
+    this.ev.emit('stems');
+  }
+  hasStems(): boolean { return this.stems !== null; }
+  setStemGain(stem: StemName, gain: number): void {
+    const i = STEM_NAMES.indexOf(stem);
+    if (i < 0 || !Number.isFinite(gain)) return;
+    this.stemGains[i] = Math.max(0, Math.min(1, gain));
+    this.sendStemGains();
+    this.ev.emit('stems');
+  }
+  setStemMute(stem: StemName, muted: boolean): void {
+    const i = STEM_NAMES.indexOf(stem);
+    if (i < 0) return;
+    this.stemMuted[i] = muted;
+    this.sendStemGains();
+    this.ev.emit('stems');
+  }
+  getStemMix(): { gains: number[]; muted: boolean[] } {
+    return { gains: [...this.stemGains], muted: [...this.stemMuted] };
+  }
+  private sendStemGains(): void {
+    this.send({ t: 'stem-gains', g: this.stemGains.map((g, i) => (this.stemMuted[i] ? 0 : g)) });
   }
 
   setAnalysis(a: AnalysisResult): void {
@@ -520,6 +572,6 @@ export class Deck implements IDeck, SyncDeckView {
   setSlip(on: boolean): void { this.slip = on; this.send({ t: 'slip', on }); this.ev.emit('state'); }
   setCensor(on: boolean): void { this.censor = on; this.send({ t: 'censor', on }); this.ev.emit('state'); }
 
-  on(ev: 'state' | 'loaded' | 'cues' | 'grid', cb: () => void): () => void { return this.ev.on(ev, cb); }
+  on(ev: 'state' | 'loaded' | 'cues' | 'grid' | 'stems', cb: () => void): () => void { return this.ev.on(ev, cb); }
   emitState(): void { this.ev.emit('state'); }
 }

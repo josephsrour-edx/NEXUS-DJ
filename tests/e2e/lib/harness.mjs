@@ -13,6 +13,8 @@ import { qaHelpersInit } from './inpage/qa-helpers.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const FIXTURES = join(ROOT, 'tests/fixtures/audio');
+/** Committed real-music fixtures (CC licensed, see tests/fixtures/real/README.md). */
+export const REAL_FIXTURES = join(ROOT, 'tests/fixtures/real');
 export const CHROME = process.env.CHROME_PATH ?? '/usr/bin/google-chrome';
 const MIME = { '.wav': 'audio/wav', '.aiff': 'audio/aiff', '.mp3': 'audio/mpeg', '.flac': 'audio/flac', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.png': 'image/png', '.json': 'application/json' };
 
@@ -86,8 +88,9 @@ export function createSession({ browser, baseUrl, truth, options }) {
       await s.context.addInitScript(qaHelpersInit, { fixtureBase: '/__fixtures/' });
       await s.context.route('**/__fixtures/**', async (route) => {
         const name = decodeURIComponent(new URL(route.request().url()).pathname.replace(/^\/__fixtures\//, ''));
-        const file = join(FIXTURES, name);
-        if (!file.startsWith(FIXTURES) || !existsSync(file) || !statSync(file).isFile()) return route.fulfill({ status: 404, body: 'no fixture ' + name });
+        const pick = [FIXTURES, REAL_FIXTURES].map((dir) => [dir, join(dir, name)]).find(([dir, f]) => f.startsWith(dir) && existsSync(f) && statSync(f).isFile());
+        if (!pick) return route.fulfill({ status: 404, body: 'no fixture ' + name });
+        const file = pick[1];
         return route.fulfill({ status: 200, path: file, headers: { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cross-Origin-Resource-Policy': 'same-origin', 'Cache-Control': 'no-store' } });
       });
       s.page = await s.context.newPage();

@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 
 if (process.env.NEXUS_SOAK !== '1') { console.log('soak test is opt-in: NEXUS_SOAK=1 node tests/e2e/soak.mjs  (NEXUS_SOAK_MINUTES, default 30)'); process.exit(0); }
 const MINUTES = Number(process.env.NEXUS_SOAK_MINUTES ?? 30);
+const QUIET = process.env.NEXUS_SOAK_QUIET === '1'; // decks play, no control actions (calibration)
 const STEMS = process.env.NEXUS_SOAK_STEMS === '1'; // separate stems on all 4 decks while they play, then toggle stems
 if (!loadTruth()) spawnSync(process.execPath, [join(ROOT, 'tests/fixtures/generate.mjs')], { stdio: 'inherit' });
 
@@ -35,7 +36,7 @@ try {
   });
   if (STEMS) console.log('stems model:', await s.eval(() => window.__qa.ctx().stems?.modelAvailable() ?? false));
   // background activity in the page: a control action every 250 ms
-  await s.eval((st) => { window.__qaSoakStems = st; }, STEMS);
+  await s.eval(([st, qu]) => { window.__qaSoakStems = st; window.__qaSoakQuiet = qu; }, [STEMS, QUIET]);
   await s.eval(() => {
     const q = window.__qa; const acts = [
       () => q.dispatch(`deck.${1 + Math.floor(Math.random() * 4)}.pitch`, 0.4 + Math.random() * 0.2),
@@ -57,7 +58,7 @@ try {
         () => q.dispatch(`deck.${1 + Math.floor(Math.random() * 4)}.stem.reset`, 1),
       );
     }
-    window.__qaSoak = setInterval(() => { try { acts[Math.floor(Math.random() * acts.length)](); for (let i = 0; i < 4; i++) { const st = q.deck(i); if (st.playState !== 'playing') window.__nexus.engine.decks[i].play(); } } catch (e) { console.error('[soak] action failed', e); } }, 250);
+    window.__qaSoak = setInterval(() => { try { if (!window.__qaSoakQuiet) acts[Math.floor(Math.random() * acts.length)](); for (let i = 0; i < 4; i++) { const st = q.deck(i); if (st.playState !== 'playing') window.__nexus.engine.decks[i].play(); } } catch (e) { console.error('[soak] action failed', e); } }, 250);
   });
   const t0 = Date.now(); let lastCpu = null;
   for (let m = 1; m <= MINUTES; m++) {

@@ -28,6 +28,9 @@ const TAU = 0.01;
 const targetKey = (t: FxTarget, post: boolean) =>
   t.kind === 'channel' ? `ch${t.ch}${post ? 'post' : 'pre'}` : t.kind;
 
+/** Effects whose output replaces the music (rather than adding repeats/colour on top of it). */
+const INSERT_FX: ReadonlySet<string> = new Set(['hpf', 'lpf', 'distortion', 'bitcrush', 'brake', 'trans', 'roll']);
+
 /** One chain of instances at one insert point. */
 class Chain implements InsertStage {
   readonly input: GainNode;
@@ -67,9 +70,10 @@ class Chain implements InsertStage {
     try { this.send.disconnect(); } catch { /* */ }
     for (const inst of this.insts) if (inst) { try { inst.output.disconnect(); } catch { /* */ } }
     let prev: AudioNode = this.send;
+    this.insert = false;
     for (let i = 0; i < 3; i++) {
       const inst = this.insts[i];
-      if (inst && slots[i]?.on) { prev.connect(inst.input); prev = inst.output; }
+      if (inst && slots[i]?.on) { prev.connect(inst.input); prev = inst.output; if (INSERT_FX.has(inst.type)) this.insert = true; }
     }
     prev.connect(this.wet);
   }
@@ -83,12 +87,14 @@ class Chain implements InsertStage {
   setTiming(spb: number, beats: number): void { for (const x of this.insts) x?.setTiming(spb, beats); }
 
   private engaged = false;
+  /** An active slot processes the music itself (see dryWetGains): use the insert law. */
+  private insert = false;
   engage(on: boolean, dryWet: number): void {
     if (!on && !this.engaged) return; // already off (don't restart the tail)
     const t = this.ctx.currentTime;
     if (on !== this.engaged) for (const x of this.insts) x?.setActive(on);
     this.engaged = on;
-    const g = dryWetGains(dryWet);
+    const g = dryWetGains(dryWet, this.insert);
     for (const p of [this.send.gain, this.dry.gain, this.wet.gain]) p.cancelScheduledValues(t);
     if (on) {
       this.send.gain.setTargetAtTime(1, t, TAU);

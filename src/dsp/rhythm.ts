@@ -1,6 +1,6 @@
 import type { BeatGrid, BpmRounding, GridMode } from '../core/types';
 import { estimateDownbeat } from './downbeat';
-import { alignPhase, applyBpmRounding, fitGrid, refitPhaseForBpm, shiftGrid } from './grid';
+import { alignPhase, applyBpmRounding, fitGrid, refineConstantBpm, refitPhaseForBpm, shiftGrid } from './grid';
 import { attackFunction, onsetEnvelope, type OnsetEnvelope } from './onset';
 import { DEFAULT_BPM_RANGE, beatStrengths, estimateTempo, trackBeats } from './tempo';
 
@@ -39,8 +39,9 @@ export function analyzeRhythm(x: Float32Array, sr: number, range: [number, numbe
 
   const fit = fitGrid(beatSec, strength, 60 / est.bpm, gridMode);
   let grid = fit.grid;
+  const attack = attackFunction(x, sr);
   if (grid.anchors.length === 1) {
-    const bpm = applyBpmRounding(grid.anchors[0].bpm, rounding);
+    const bpm = applyBpmRounding(refineConstantBpm(grid.anchors[0].bpm, attack), rounding);
     // use only strong beats for the phase re-fit
     const strong: number[] = [];
     const sorted = Array.from(strength).sort((a, b) => a - b);
@@ -52,7 +53,6 @@ export function analyzeRhythm(x: Float32Array, sr: number, range: [number, numbe
     grid = { ...grid, anchors: grid.anchors.map((a) => ({ ...a, bpm: applyBpmRounding(a.bpm, rounding === 'auto' ? 'exact' : rounding) })) };
   }
   // high-resolution phase alignment (attack folding)
-  const attack = attackFunction(x, sr);
   const dt = alignPhase(grid, duration, attack);
   grid = shiftGrid(grid, dt);
   onProgress?.(0.9);

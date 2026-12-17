@@ -1,6 +1,6 @@
 # NEXUS DJ — Compatibility matrix
 
-Owner: QA. Last reviewed: 2026-12-16, after integration. Full e2e run on the integrated app: 193/193 passing in headless Chrome (Linux); 476 unit tests passing.
+Owner: QA. Last reviewed: 2026-12-17, after the live-set hardening pass. Full e2e run on the production build (`run.mjs --preview`): 205/205 passing in headless Chrome (Linux); 509 unit tests passing.
 
 **Rules for this file.** It must stay honest. A cell changes only when there is evidence, and the evidence is written in the Notes/Evidence column.
 - **Implemented**: code exists in the module and its own unit tests pass. This says nothing about the integrated app.
@@ -9,13 +9,13 @@ Owner: QA. Last reviewed: 2026-12-16, after integration. Full e2e run on the int
 - **Partially supported**: works with documented limits (see LIMITATIONS.md of the module).
 - **Unsupported**: not possible or not planned in this stage.
 
-Legend: ✅ yes (with evidence) · ⏳ pending (not verified yet) · ❌ no · — not applicable
+Legend: ✅ yes (with evidence) · 🟡 passes with a caveat (see notes) · ⏳ pending (not verified yet) · ❌ no · — not applicable
 
 ## 1. Features (Stage A, browser)
 
 | Feature | Implemented | Tested in simulation | Tested on real hardware | Partially supported | Unsupported | Notes / evidence |
 |---|---|---|---|---|---|---|
-| BPM detection (constant tempo) | ✅ | ✅ Node unit: `qa/dsp-vs-truth` 7/7 within ±0.1 BPM | — | | | in-app worker path ✅ e2e `02` (all fixtures, incl. MP3) |
+| BPM detection (constant tempo) | ✅ | ✅ Node unit: `qa/dsp-vs-truth` 7/7 within ±0.1 BPM | — | | | in-app worker path ✅ e2e `02` (all fixtures, incl. MP3). Real music (2026-12-16, e2e `13`): Vibe Ace 130.0, Choice 136 (librosa 136.02); ambiguous material (a 5 s trumpet loop, a 177/89 BPM pop song) can land on a different metrical level, as with librosa |
 | Beat grid phase + downbeat | ✅ | ✅ Node unit: ±10 ms, downbeat exact | — | | | |
 | Variable-tempo grid | ✅ | ✅ Node unit: 120→126 fixture | — | | | |
 | Key detection | ✅ | ✅ Node unit: 8/8 keys (4 relative pairs) | — | | | |
@@ -30,16 +30,18 @@ Legend: ✅ yes (with evidence) · ⏳ pending (not verified yet) · ❌ no · �
 | Missing-file relink (File System Access) | ✅ | ✅ Node unit (fake handles, fingerprint relink) | — | | | needs manual run in Chrome |
 | Control catalog registered by audio | ✅ | ✅ Node unit with stub engine (`qa/contracts`) | — | | | full app ✅ e2e `01` |
 | 4-deck playback, pitch, key lock, key shift | ✅ | ✅ e2e `03` | ❌ | | | |
-| Sync (tempo + phase) | ✅ | ✅ e2e `04` | ❌ | | | |
-| Cues, hot cues, loops, rolls, beat jump (≤ 1 render quantum) | ✅ | ✅ e2e `05` | ❌ | | | |
+| Sync (tempo + phase) | ✅ | ✅ e2e `04`; real music e2e `13`: median phase error 0.000 beats (max 0.019) over 15 s at +4 % | ❌ | | | |
+| Cues, hot cues, loops, rolls, beat jump (≤ 1 render quantum) | ✅ | ✅ e2e `05`; loop seam click-free on real music (unit `audio/loop-seam`, e2e `13`) | ❌ | | | |
 | Mixer: faders, trim, EQ/kill, filter, crossfader | ✅ | ✅ e2e `06` | ❌ | | | |
 | Headphone cue (PFL) | ✅ | ✅ e2e `06` (bus level only) | ❌ | | | device-level phones routing: manual only |
 | Multi-output (booth / phones pairs / second device) | ✅ | ❌ (headless Chrome has 2 ch) | ❌ | | | |
-| Effects (17 types) | ✅ | descriptors ✅ Node unit; audio ✅ e2e `07` | ❌ | | | |
+| Effects (17 types) | ✅ | descriptors ✅ Node unit; audio ✅ e2e `07`; real music e2e `13` (filter depth, brake, Echo Freeze hold, tails silent after off) | ❌ | | | |
 | Recorder WAV 16/24/32f, crash recovery | ✅ | ✅ e2e `08` | ❌ | | | |
 | Recorder MP3 | ✅ | ✅ e2e `08` (if offered) | ❌ | | | |
 | Keyboard shortcuts | ✅ | ✅ e2e `10` | ❌ | | | |
-| 30-min stability (no dropouts / leaks) | ✅ | ⏳ `soak.mjs` (opt-in) | ❌ | | | |
+| Stem separation (vocals / drums / bass / melody) | ✅ | ✅ e2e `12` (real song, dev and production build) | ❌ | | | production build was broken before 2026-12-16 (hung at 0 %), fixed; CPU (WASM) ≈ 0.4–0.7× real time on a 4-core VM; WebGPU path not run |
+| 30-min stability (no dropouts / leaks) | ✅ | 🟡 `soak.mjs` 30 min, 4 decks + stems on all decks, production build (2026-12-16): all decks played throughout, heap −1.1 MB, 0 errors, 11 watchdog glitches | ❌ | ✅ | | glitches only under the soak's load on a 4-core headless VM (idle: 0 in 8 min; playing with no control moves: 0 in 7 min; each control alone: 0). Needs a run on real hardware |
+| UI: Simple (2-deck) and Pro (4-deck) — no dead controls | ✅ | ✅ `tests/e2e/tools/ui-audit.mjs`: Simple 75 and Pro 224 clickable controls, each has an effect, none unbound, 0 errors | ❌ | | | knobs/faders not covered by the audit (they are by e2e `06`) |
 | Output latency | ✅ (reported via getStats) | ❌ | ❌ | | | loopback procedure in TEST_PLAN §6 |
 | Desktop (Electron + native engine) | ❌ | ❌ | ❌ | | Stage B | see `docs/native/STAGE_B_PLAN.md` |
 
@@ -79,6 +81,6 @@ Profile support levels come from the profile's `support` field. The `qa/contract
 
 | Platform | Status | Evidence |
 |---|---|---|
-| Chrome (Linux, headless) | integrated app e2e 193/193 passing (2026-12-16) | `tests/e2e/results/last-run.json` |
+| Chrome (Linux, headless) | production build e2e 205/205 passing (2026-12-17) | `tests/e2e/results/last-run.json` |
 | Chrome / Edge (desktop, headed) | ❌ not run | |
 | Firefox / Safari | ❌ not run (no Web MIDI/WebHID in Safari; no WebHID in Firefox) | |

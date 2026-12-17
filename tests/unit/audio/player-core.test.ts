@@ -340,14 +340,19 @@ describe('output gate and seam sharpness (integration fix round)', () => {
     expect(Math.abs((d / (2 * Math.PI * 20.5)) * SR)).toBeLessThan(0.05 + (f0 - i0));
   });
 
-  it('loop wrap seam: the full phase jump happens within the 4-frame de-click fade', () => {
+  it('loop wrap seam: the full phase jump happens within the short de-click fade, new audio starts at the wrap', () => {
     const q = quad(30); const c = new PlayerCore(SR); c.load(q.L, q.R, q.n, SR, 20);
+    const X = c.loopXfade;
+    expect(X, 'de-click fade at most 1.5 ms').toBeLessThanOrEqual(Math.round(0.0015 * SR));
     c.setLoop(20, 20.5, true); c.setPlaying(true);
     const out = block(c, Math.round(0.6 * SR));
     const w = (2 * Math.PI * 20.5) / SR; const wrap = Math.round(0.5 * SR);
     const phase = (i: number) => Math.atan2(out.L[i], out.R[i]);
-    let d = phase(wrap + 8) - phase(wrap - 8) - 16 * w; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+    let d = phase(wrap + X + 8) - phase(wrap - 8) - (X + 16) * w; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
     let exp = -2 * Math.PI * 20.5 * 0.5; exp -= 2 * Math.PI * Math.round(exp / (2 * Math.PI));
     expect(d).toBeCloseTo(exp, 3);
+    // after the fade the output is exactly the loop-in audio, wrap-aligned (sample-accurate)
+    const k = wrap + X + 4; const src = Math.round(20 * SR) + (k - wrap);
+    expect(out.L[k]).toBeCloseTo(q.L[src], 5);
   });
 });

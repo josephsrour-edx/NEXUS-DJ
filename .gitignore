@@ -4,3 +4,4 @@ dist
 public/models/*.onnx
 public/models/*.part
 .nexus-version
+tests/fixtures/real/qa/

@@ -37,12 +37,37 @@ export class EchoFx extends BaseFx {
     return fb <= 0.001 ? t : Math.min(30, t * (1 + Math.log(0.001) / Math.log(fb)));
   }
 
+  /** Context time at which the freeze closes the input (after one echo of fresh audio was captured). */
+  private freezeAt = 0;
+
   protected update(): void {
-    const freeze = this.type === 'echoFreeze' && this.active;
-    this.set(this.delay.delayTime, beatTime(this.spb, this.beats, 0.001, MAX_DELAY), 0.05);
-    this.set(this.inGain.gain, freeze ? 0 : 1, 0.005);
-    this.set(this.fb.gain, freeze ? 1 : Math.min(0.98, this.p.feedback));
-    this.set(this.tone.frequency, freeze ? Math.min(20000, this.ctx.sampleRate * 0.45) : toneHz(this.p.tone));
+    const want = this.type === 'echoFreeze' && this.active;
+    const now = this.ctx.currentTime;
+    const time = beatTime(this.spb, this.beats, 0.001, MAX_DELAY);
+    this.set(this.delay.delayTime, time, 0.05);
+    const toneOpen = Math.min(20000, this.ctx.sampleRate * 0.45);
+    if (!want) {
+      if (this.freezeAt) { for (const p of [this.inGain.gain, this.fb.gain, this.tone.frequency]) p.cancelScheduledValues(now); this.freezeAt = 0; }
+      this.set(this.inGain.gain, 1, 0.005);
+      this.set(this.fb.gain, Math.min(0.98, this.p.feedback));
+      this.set(this.tone.frequency, toneHz(this.p.tone));
+      return;
+    }
+    // The unit only feeds the FX while it is engaged, so the echo buffer is empty when Freeze is
+    // pressed. Record one echo time of the music first, then close the input and loop it
+    // (before this, Echo Freeze engaged from off froze silence: no audible effect).
+    if (!this.freezeAt) this.freezeAt = now + time;
+    if (now < this.freezeAt) {
+      this.set(this.inGain.gain, 1, 0.005);
+      this.set(this.fb.gain, 0);
+      this.set(this.tone.frequency, toneOpen);
+      this.inGain.gain.setTargetAtTime(0, this.freezeAt, 0.005);
+      this.fb.gain.setTargetAtTime(1, this.freezeAt, 0.005);
+    } else {
+      this.set(this.inGain.gain, 0, 0.005);
+      this.set(this.fb.gain, 1);
+      this.set(this.tone.frequency, toneOpen);
+    }
   }
 }
 

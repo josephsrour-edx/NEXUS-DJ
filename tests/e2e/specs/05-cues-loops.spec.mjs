@@ -109,9 +109,18 @@ describe('Loop accuracy (output audio)', () => {
     await q.sleep(300);
     const st = q.deck(0);
     const cap = await window.__qaTap.record(ms); d.pause();
-    const [L, R] = cap.channels; const { jumps, medianStep } = q.dsp.phaseJumps(L, R, 0.05, 0.02);
-    const clusters = []; for (const j of jumps) { const c = clusters.at(-1); if (c && j.sample - c.last < 512) { c.dev += j.deviation; c.last = j.sample; } else clusters.push({ sample: j.sample, last: j.sample, dev: j.deviation }); }
-    return { loop: st.loop, rate: st.rate, position: st.position, sr: cap.sampleRate, medianStep, clusters: clusters.map((c) => ({ sample: c.sample, dev: c.dev })), frames: cap.frames };
+    const [L, R] = cap.channels; const { medianStep } = q.dsp.phaseJumps(L, R, 0.05, 0.02);
+    // The wrap has a short de-click cross-fade (~64 samples), so the phase jump is spread over it:
+    // look at the total phase deviation across a 96-sample window instead of per-sample steps.
+    const W = 96; const n = L.length; const raw = new Float64Array(n); for (let i = 0; i < n; i++) raw[i] = Math.atan2(L[i], R[i]);
+    const devW = (i) => { let d = raw[i + W] - raw[i] - medianStep * W; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); return d; };
+    const clusters = [];
+    for (let i = 16; i + W < n - 16; i++) {
+      const d = devW(i); if (Math.abs(d) <= 0.05) continue;
+      const c = clusters.at(-1);
+      if (c && i - c.last < 512) { c.last = i; if (Math.abs(d) > Math.abs(c.dev)) c.dev = d; } else clusters.push({ sample: i + W, last: i, dev: d });
+    }
+    return { loop: st.loop, rate: st.rate, position: st.position, sr: cap.sampleRate, medianStep, clusters: clusters.filter((c) => c.last + 2 * W < n).map((c) => ({ sample: c.sample, dev: c.dev })), frames: cap.frames };
   }, [setup.toString(), ms, F]);
 
   function checkWraps(s, r, lenSec) {

@@ -66,11 +66,13 @@ export class PlayerCore implements StretchSource {
   loopIn = 0;
   loopOut = 0;
   /**
-   * Cross-fade length at loop wrap (frames). 0 = hard, bit-exact wrap. Kept to 4 frames (< 0.1 ms):
-   * enough to round off the step at a seam, short enough that the seam stays sharp (sample-accurate
-   * in the output — a long linear fade smears the discontinuity across the wrap point).
+   * Cross-fade length at loop wrap (frames). 0 = hard, bit-exact wrap. 64 frames (≈ 1.5 ms): the
+   * incoming audio still starts exactly at the loop-in point at the wrap instant (sample-accurate);
+   * the outgoing audio just fades out over 1.5 ms instead of being cut. Measured on real music
+   * (tests/unit/audio/loop-seam.test.ts): with 4 frames the seam carried 13–25× the normal
+   * high-frequency energy (an audible click on every wrap); with 64 frames it is ≈ 1.5×.
    */
-  loopXfade = 4;
+  loopXfade = 64;
   seekXfade = 128;
 
   slipEnabled = false;

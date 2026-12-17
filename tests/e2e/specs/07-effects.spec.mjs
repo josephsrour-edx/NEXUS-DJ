@@ -34,7 +34,7 @@ describe('Effects', () => {
     s.note(`dry-vs-dry feature distance (noise floor): ${noise.toFixed(2)} dB`);
   });
 
-  for (const type of TYPES) {
+  for (const type of TYPES.filter((t) => t !== 'echoFreeze')) {
     it(`${type}: on changes the output, off returns to dry`, async (s) => {
       // Noise-scaled threshold, clamped: a quiet dry-vs-dry pair made it as low as 2.3 dB, below the 1-2.6 dB
       // run-to-run spread of a correctly-off unit (flaky echoFreeze). Weakest real effect measures ~7.5 dB.
@@ -49,6 +49,23 @@ describe('Effects', () => {
       expect(dOff, `${type} off → dry again`).toBeLessThan(thr);
     }, { timeout: 30000 });
   }
+
+  it('echoFreeze holds the captured audio: it keeps sounding after the deck stops, then dies away when off', async (s) => {
+    const r = await s.eval(async () => {
+      const q = window.__qa; const e = window.__nexus.engine; const fx = e.effects;
+      fx.setSlot(0, 0, { type: 'echoFreeze', on: true }); fx.setUnit(0, { enabled: true, dryWet: 0.5, beats: 1 });
+      await q.sleep(900); // one beat (0.47 s) is captured, then frozen
+      e.decks[0].pause(); await q.sleep(300);
+      const frozen = (await q.captureFeatures(800)).rmsDb;
+      fx.setUnit(0, { enabled: false }); await q.sleep(9000); // echo spill-over (~7 s at feedback 0.6) rings out
+      const after = (await q.captureFeatures(400)).rmsDb;
+      e.decks[0].play(); await q.sleep(300);
+      return { frozen, after };
+    });
+    s.note(`deck paused: frozen echo ${r.frozen.toFixed(1)} dBFS, 9 s after off ${Number.isFinite(r.after) ? r.after.toFixed(1) : '-inf'}`);
+    expect(r.frozen, 'frozen loop audible with the deck stopped').toBeGreaterThan(-30);
+    expect(Number.isFinite(r.after) ? r.after : -200, 'silent again after off').toBeLessThan(-80);
+  }, { timeout: 40000 });
 
   it('fx.1.on control toggles the unit; fx.1.drywet 0 = dry', async (s) => {
     const r = await s.eval(async () => { const q = window.__qa; const fx = window.__nexus.engine.effects; fx.setSlot(0, 0, { type: 'lpf', on: true }); q.dispatch('fx.1.on', 1); await q.sleep(100); const en = fx.getUnit(0).enabled; q.dispatch('fx.1.drywet', 0); await q.sleep(50); const dw = fx.getUnit(0).dryWet; return { en, dw }; });

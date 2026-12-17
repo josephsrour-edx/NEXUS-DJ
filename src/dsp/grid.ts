@@ -218,3 +218,56 @@ export function shiftGrid(grid: BeatGrid, dt: number): BeatGrid {
   }
   return { ...grid, anchors };
 }
+
+/**
+ * Refine a constant BPM by folding the attack function at candidate tempos (±span around the
+ * estimate) and keeping the tempo whose fold is sharpest: at the true tempo every beat's attack lands
+ * in the same phase bin for the whole track, a slightly wrong tempo smears it. Beat-to-beat regression
+ * is limited by tracking jitter (measured 0.11 BPM off on a 30 s real excerpt); this uses every
+ * attack in the track and is far more precise. Returns the refined BPM (unrounded).
+ */
+export function refineConstantBpm(bpm: number, attack: { a: Float32Array; rate: number }, span = 0.3, step = 0.005): number {
+  const a = attack.a;
+  const n = a.length;
+  if (n < attack.rate * 8 || !(bpm > 0)) return bpm; // < 8 s: not enough evidence
+  const BINS = 256;
+  const hist = new Float64Array(BINS);
+  // the fold is computed on the strongest attacks only (cheap, and quiet frames carry no timing)
+  const idx: number[] = [];
+  const sorted = Float32Array.from(a).sort();
+  const thr = sorted[Math.floor(n * 0.9)];
+  for (let i = 0; i < n; i++) if (a[i] > thr && a[i] > 0) idx.push(i);
+  if (idx.length < 16) return bpm;
+  const score = (b: number): number => {
+    hist.fill(0);
+    const k = (BINS * b) / (60 * attack.rate); // bins per frame
+    for (const i of idx) {
+      const p = i * k;
+      hist[Math.floor(p - Math.floor(p / BINS) * BINS) % BINS] += a[i];
+    }
+    // sharpest peak with ±2-bin smoothing (≈ ±1.8 % of a beat)
+    let best = 0;
+    for (let j = 0; j < BINS; j++) {
+      let s = 0;
+      for (let d = -2; d <= 2; d++) s += hist[(j + d + BINS) % BINS] * (3 - Math.abs(d));
+      if (s > best) best = s;
+    }
+    return best;
+  };
+  const steps = Math.round(span / step);
+  const sc = new Float64Array(2 * steps + 1);
+  let bi = steps;
+  for (let s = -steps; s <= steps; s++) {
+    sc[s + steps] = score(bpm + s * step);
+    if (sc[s + steps] > sc[bi]) bi = s + steps;
+  }
+  // only move when the fold is clearly sharper than at the estimate (else keep the regression)
+  if (sc[bi] < sc[steps] * 1.02) return bpm;
+  let off = bi - steps;
+  if (bi > 0 && bi < sc.length - 1) {
+    const x = sc[bi - 1], y = sc[bi], z = sc[bi + 1];
+    const den = x - 2 * y + z;
+    if (den < 0) off += (0.5 * (x - z)) / den;
+  }
+  return bpm + off * step;
+}

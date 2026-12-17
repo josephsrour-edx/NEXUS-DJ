@@ -116,10 +116,19 @@ export function phonesMixGains(mix: number): { cue: number; master: number } {
   return { cue: Math.cos((m * Math.PI) / 2), master: Math.sin((m * Math.PI) / 2) };
 }
 
-/** FX dry/wet "DJ" law: both full at 50 %, dry fades out over the upper half. */
-export function dryWetGains(w: number): { dry: number; wet: number } {
+/**
+ * FX dry/wet "DJ" law.
+ * Send effects (echo, reverb, …: the wet path adds repeats to the music): both full at 50 %, dry fades
+ * out over the upper half.
+ * Insert effects (filters, distortion, crush, brake, gate, roll: the wet path *is* the processed
+ * music): a cross-fade that is fully processed from 50 % up. With the send law the untouched dry
+ * signal stays at full level under them, so a filter or a brake at the default 50 % was barely
+ * audible (measured on a real track: LPF −0.4 dB of treble, brake +0.4 dB).
+ */
+export function dryWetGains(w: number, insert = false): { dry: number; wet: number } {
   const x = clamp(w, 0, 1);
-  return { dry: Math.min(1, 2 * (1 - x)), wet: Math.min(1, 2 * x) };
+  const wet = Math.min(1, 2 * x);
+  return { dry: insert ? 1 - wet : Math.min(1, 2 * (1 - x)), wet };
 }
 
 /** Semitones → playback rate. */

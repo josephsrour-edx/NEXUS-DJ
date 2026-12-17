@@ -40,7 +40,7 @@ export async function startServer({ preview = false, log = console.log } = {}) {
     if (b.status !== 0) throw new Error(`vite build failed:\n${(b.stdout + b.stderr).slice(-3000)}`);
   }
   const port = await freePort();
-  const args = preview ? [vite, 'preview', '--port', String(port), '--strictPort', '--host', '127.0.0.1'] : [vite, '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'];
+  const args = preview ? [vite, 'preview', '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'] : [vite, '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'];
   const proc = spawn(process.execPath, args, { cwd: ROOT, env: { ...process.env, NEXUS_TEST: '1', BROWSER: 'none' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   const lines = [];
   proc.stdout.on('data', (d) => lines.push(...String(d).split('\n').filter(Boolean)));

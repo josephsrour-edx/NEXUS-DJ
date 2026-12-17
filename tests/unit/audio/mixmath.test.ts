@@ -98,6 +98,10 @@ describe('tapers and gain laws', () => {
     expect(mm.dryWetGains(0.5)).toEqual({ dry: 1, wet: 1 });
     expect(mm.dryWetGains(1)).toEqual({ dry: 0, wet: 1 });
     expect(mm.dryWetGains(0)).toEqual({ dry: 1, wet: 0 });
+    // insert effects (filters, brake, …) cross-fade: fully processed from 50 % up, no full-level dry underneath
+    expect(mm.dryWetGains(0.5, true)).toEqual({ dry: 0, wet: 1 });
+    expect(mm.dryWetGains(0.25, true)).toEqual({ dry: 0.5, wet: 0.5 });
+    expect(mm.dryWetGains(0, true)).toEqual({ dry: 1, wet: 0 });
   });
 
   it('semitones to rate', () => {

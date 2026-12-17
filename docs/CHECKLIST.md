@@ -34,7 +34,7 @@ Status legend: [x] done with evidence · [~] implemented, needs real-hardware/re
 ## Phase 7 — Library & reliability
 - [x] Import, tag parsers (MP3/WAV/AIFF/FLAC/M4A/OGG/Opus), playlists, smart lists, history, duplicates, missing files, relink
 - [x] Backups, integrity check, crash recovery, export/import — unit + e2e 11
-- [~] Long-session stability — 9-minute soak on a production build: 4 decks playing throughout, 2 watchdog dropouts, +1.7 MB heap, 0 errors (headless VM). 30-min+ soak on real hardware pending
+- [~] Long-session stability — 30-minute soak on a production build with stems on all 4 decks: all decks played throughout, heap flat, 0 errors, 11 watchdog glitches under load on a headless VM (see KNOWN_BUGS). Real-hardware soak pending
 
 ## Phase 8 — HTML feature completion
 - [x] Full integration; e2e 193/193 and unit 476/476 passing (2026-12-16)
